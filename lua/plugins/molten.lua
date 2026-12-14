@@ -197,6 +197,19 @@ return {
     build = ":UpdateRemotePlugins",
     ft = { "python", "markdown", "quarto" },
     init = function()
+      -- Jupyter writes each kernel's connection file into its runtime dir
+      -- but doesn't create the dir; without it every kernel fails to start
+      -- ("No such file or directory: ~/.local/share/jupyter/runtime/...").
+      local runtime = vim.env.JUPYTER_RUNTIME_DIR
+      if not runtime or runtime == "" then
+        local data = vim.env.JUPYTER_DATA_DIR
+        if not data or data == "" then
+          data = vim.fn.has("mac") == 1 and vim.fn.expand("~/Library/Jupyter")
+            or ((vim.env.XDG_DATA_HOME or vim.fn.expand("~/.local/share")) .. "/jupyter")
+        end
+        runtime = data .. "/runtime"
+      end
+      vim.fn.mkdir(runtime, "p", "0700")
       vim.g.molten_auto_open_output = false -- outputs appear as virtual text...
       vim.g.molten_virt_text_output = true  -- ...below the cell
       vim.g.molten_virt_lines_off_by_1 = true
