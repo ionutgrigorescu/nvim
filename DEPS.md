@@ -36,7 +36,7 @@ Most tools are optional, see below. On conda-forge, add `-c conda-forge` to the 
 | `git` | lazy.nvim, fugitive, gitsigns, diffview |
 | `ripgrep` | Telescope live grep, grug-far, todo-comments |
 | `nodejs` | pyright and bash-language-server run on Node |
-| `c-compiler`, `cxx-compiler`, `make` | telescope-fzf-native (built by lazy.nvim on install) |
+| `c-compiler`, `cxx-compiler`, `make` | telescope-fzf-native (built by lazy.nvim on install), treesitter parsers |
 | `curl`, `tar`, `unzip`, `gzip` | downloads |
 | `python`, `pynvim`, `jupyter_client`, `nbformat` | Python provider and molten |
 
@@ -60,7 +60,7 @@ Each one is commented out in `environment.yml`; uncomment the ones your channels
 
 | Package | Adds |
 |---|---|
-| `tree-sitter-cli` | installs treesitter parsers for Python, YAML, Bash, JSON, TOML, SQL, ... (highlighting, folding, `af`/`ic` text objects). Without it only the parsers bundled with Neovim are used |
+| `tree-sitter-cli` | builds treesitter parsers for Python, YAML, Bash, JSON, TOML, SQL, ... (highlighting, folding, `af`/`ic` text objects, the outline). Without it the config compiles them with the C compiler instead (`scripts/ts-shim/tree-sitter`), so the CLI is only needed for grammars that must be generated first (none of the default ones) |
 | `fd-find` | venv-selector (`<leader>vs`). Telescope's file finder uses `rg` without it |
 | `lazygit` | `<leader>gl` |
 | `duckdb-cli` | DuckDB for `:DQ` (Parquet, DuckDB SQL; without it `:DQ` uses Python's built-in SQLite on CSV/TSV), and `duckdb:` connections in vim-dadbod. `:DQR` runs DuckDB on the server instead, so it needs it there, not here |

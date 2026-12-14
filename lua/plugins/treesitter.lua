@@ -24,10 +24,18 @@ return {
       local ts = require("nvim-treesitter")
       ts.setup({})
 
-      -- Installing a parser needs the tree-sitter CLI (and a C compiler).
-      -- Without it, only the parsers that ship with Neovim are used (lua,
-      -- vim, vimdoc, query, markdown, markdown_inline, c); other filetypes
-      -- keep regex highlighting and indent folding.
+      -- Installing a parser needs the tree-sitter CLI (`tree-sitter build`)
+      -- and a C compiler. Without the CLI, scripts/ts-shim/tree-sitter
+      -- stands in for it on Neovim's PATH: it compiles the grammar with the
+      -- C compiler ($CC or cc). Without a compiler either, only the parsers
+      -- that ship with Neovim are used (lua, vim, vimdoc, query, markdown,
+      -- markdown_inline, c); other filetypes keep regex highlighting and
+      -- indent folding.
+      local have_cc = (vim.env.CC and vim.fn.executable(vim.env.CC) == 1) or vim.fn.executable("cc") == 1
+      if vim.fn.executable("tree-sitter") == 0 and have_cc then
+        local shim = vim.fn.stdpath("config") .. "/scripts/ts-shim"
+        vim.env.PATH = shim .. ":" .. vim.env.PATH
+      end
       if vim.fn.executable("tree-sitter") == 1 then
         ts.install(opts.languages) -- async; no-op for installed parsers
       end

@@ -1,0 +1,51 @@
+#!/bin/sh
+# Stand-in for the tree-sitter CLI, put on Neovim's PATH by
+# lua/plugins/treesitter.lua only when the real CLI is missing. It does the
+# one thing nvim-treesitter needs it for, `tree-sitter build -o parser.so` in
+# a grammar's folder: compile src/parser.c (and the scanner) with the C
+# compiler. Grammars without a ready src/parser.c need `tree-sitter generate`,
+# i.e. the real CLI.
+case "$1" in
+  --version | -V)
+    # Same format as the real CLI, for :checkhealth nvim-treesitter
+    echo "tree-sitter 0.26.1 (stand-in: builds with ${CC:-cc}, see $0)"
+    exit 0
+    ;;
+  build) shift ;;
+  *)
+    echo "tree-sitter stand-in: only 'build' is supported; '$1' needs the real tree-sitter CLI" >&2
+    exit 1
+    ;;
+esac
+
+out=parser.so
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o | --output) out=$2; shift 2 ;;
+    *) shift ;;
+  esac
+done
+
+if [ ! -f src/parser.c ]; then
+  echo "tree-sitter stand-in: no src/parser.c here; this grammar must be generated, which needs the real tree-sitter CLI" >&2
+  exit 1
+fi
+
+cc=${CC:-cc}
+cxx=${CXX:-c++}
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+link=$cc
+"$cc" -fPIC -O2 -std=c11 -I src -c src/parser.c -o "$tmp/parser.o" || exit 1
+objs="$tmp/parser.o"
+if [ -f src/scanner.c ]; then
+  "$cc" -fPIC -O2 -std=c11 -I src -c src/scanner.c -o "$tmp/scanner.o" || exit 1
+  objs="$objs $tmp/scanner.o"
+elif [ -f src/scanner.cc ]; then
+  "$cxx" -fPIC -O2 -I src -c src/scanner.cc -o "$tmp/scanner.o" || exit 1
+  objs="$objs $tmp/scanner.o"
+  link=$cxx
+fi
+# shellcheck disable=SC2086 # objs is a list of paths without spaces (mktemp)
+"$link" -shared $objs -o "$out"

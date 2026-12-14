@@ -37,7 +37,7 @@ The plugin ecosystem is curated for modern development (particularly Python and 
 
 ### Plugin Management & Syntax
 - **[lazy.nvim](https://github.com/folke/lazy.nvim)**: A fast, modern plugin manager.
-- **[nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter)**: Structural syntax highlighting, syntax-aware folding and parsing (Python, YAML, Markdown, Bash, Lua, Vim, JSON, TOML, Dockerfile, git). Installing parsers needs the `tree-sitter` CLI; without it only the parsers bundled with Neovim (Lua, Vim, help, Markdown, C, queries) are used and other filetypes keep regex highlighting and indent folding.
+- **[nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter)**: Structural syntax highlighting, syntax-aware folding and parsing (Python, YAML, Markdown, Bash, Lua, Vim, JSON, TOML, Dockerfile, git). Installing parsers needs the `tree-sitter` CLI and a C compiler; without the CLI, `scripts/ts-shim/tree-sitter` stands in for it and compiles the grammars with the C compiler (`$CC` or `cc`). Without a compiler, only the parsers bundled with Neovim (Lua, Vim, help, Markdown, C, queries) are used and other filetypes keep regex highlighting and indent folding.
 - **[nvim-treesitter-textobjects](https://github.com/nvim-treesitter/nvim-treesitter-textobjects)**: Function / class / argument text objects (`af`, `if`, `ac`, `ic`, `aa`, `ia`) and motions (`]f`, `[f`, `]k`, `[k`).
 
 ### LSP & Autocompletion
@@ -52,7 +52,7 @@ The plugin ecosystem is curated for modern development (particularly Python and 
 - **[nvim-tree.lua](https://github.com/nvim-tree/nvim-tree.lua)**: A fast and customizable file explorer tree.
 - **[telescope.nvim](https://github.com/nvim-telescope/telescope.nvim)**: Highly extensible fuzzy finder over lists (files, buffers, live grep). With **telescope-fzf-native** (native sorter, fzf syntax: `'exact`, `^prefix`, `suffix$`, `!not`) and **telescope-ui-select** (LSP code actions etc. open in a Telescope dropdown).
 - **[lualine.nvim](https://github.com/nvim-lualine/lualine.nvim)**: A blazing fast and easy to configure statusline, showing git branch/diff, diagnostics and the attached LSP clients.
-- **[aerial.nvim](https://github.com/stevearc/aerial.nvim)**: A code outline window for navigating functions and classes.
+- **[aerial.nvim](https://github.com/stevearc/aerial.nvim)**: A code outline window for navigating functions and classes, from the treesitter parser (the language server for filetypes without one).
 - **[todo-comments.nvim](https://github.com/folke/todo-comments.nvim)**: Highlight and search for TODO, HACK, BUG comments.
 - **[rainbow-delimiters.nvim](https://github.com/HiPhish/rainbow-delimiters.nvim)**: Rainbow parenthesis and delimiter highlighting.
 - **[indent-blankline.nvim](https://github.com/lukas-reineke/indent-blankline.nvim)**: Indent guides with current-scope highlighting.

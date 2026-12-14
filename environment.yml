@@ -50,7 +50,7 @@ dependencies:
   - postgresql          # psql for vim-dadbod
   # Optional: each feature switches on when its tool is found.
   # - fd-find         # venv-selector; Telescope uses rg without it
-  # - tree-sitter-cli   # parsers beyond the ones bundled with Neovim
+  # - tree-sitter-cli   # not needed: parsers are compiled with the C compiler
   # - lazygit           # <leader>gl
   # - duckdb-cli        # DuckDB for :DQ (else Python's SQLite) and vim-dadbod
   # - jupytext          # open .ipynb as Python (jupytext.nvim)
