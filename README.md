@@ -357,9 +357,23 @@ Usual flow: open a file in the submodule, `:G`, stage and `cc` there, `:G push`;
 | Keybinding | Action |
 | --- | --- |
 | `<` / `>` | Indent block left/right and keep it selected |
-| `af` / `if` | Select function / function body |
-| `ac` / `ic` | Select class / class body |
-| `aa` / `ia` | Select argument |
+
+### Text Objects (treesitter)
+Whole functions, classes and arguments as text objects: they work after any operator (`d` delete, `y` yank, `c` change, `v` select, `gc` comment), wherever the cursor is inside them. `a` = around (the whole thing), `i` = inside (only the contents). They need the language's treesitter parser.
+
+| Object | Covers |
+| --- | --- |
+| `af` / `if` | The whole function / only its body |
+| `ac` / `ic` | The whole class / only its body |
+| `aa` / `ia` | An argument with its comma / only the argument |
+
+Examples: `vaf` selects the function, `yaf` copies it, `daf` deletes it, `cif` replaces its body, `gcaf` comments it out; `dia` on `b` in `f(a, b, c)` deletes just `b`, `daa` also its comma.
+
+| Motion | Jump to |
+| --- | --- |
+| `]f` / `[f` | Next / previous function start |
+| `]F` / `[F` | Next / previous function end |
+| `]k` / `[k` | Next / previous class |
 
 ### Diagnostic / Error Navigation
 | Keybinding | Action |
