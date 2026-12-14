@@ -22,11 +22,11 @@ return {
   },
   opts = {
     task_list = { direction = "bottom", min_height = 12 },
-    -- Keep the output of finished tasks around so you can read it
+    -- Keep the output of finished tasks around so you can read it. (The
+    -- task list shows duration and output summary by itself; the old
+    -- display_duration / on_output_summarize components are deprecated.)
     component_aliases = {
       default = {
-        { "display_duration", detail_level = 2 },
-        "on_output_summarize",
         "on_exit_set_status",
         { "on_complete_notify", system = "unfocused" },
         "on_complete_dispose",
