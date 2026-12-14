@@ -228,27 +228,7 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 | `<leader>oq` | Quick action on the most recent task |
 | `<leader>ol` | Re-run the last task |
 
-**VS Code tasks.** Tasks from `.vscode/tasks.json` in the current directory show up in `<leader>or` by their label. `inputs` of type `promptString` become a prompt and `pickString` a picker; `${workspaceFolder}`, `${file}`, `${env:VAR}` and `dependsOn` work. `${command:...}` variables and inputs of type `command` (VS Code commands or extensions, e.g. one running `whoami`) are not supported.
-
-For a `command` input that only returns your login name, `${env:USER}` gives the same value in both editors. This shell function (for `~/.bashrc`) switches a project's `tasks.json` between the two, so the shared file can stay as it is; leave the input under `inputs`, VS Code ignores an unused one:
-
-```bash
-# Switch .vscode/tasks.json between VS Code's whoami input and $USER (for Neovim/overseer).
-#   tasks-user on    use ${env:USER}
-#   tasks-user off   back to ${input:getusername}
-tasks-user() {
-  local f=.vscode/tasks.json
-  [ -f "$f" ] || { echo "no $f here"; return 1; }
-  case $1 in
-    on)  sed -i 's/\${input:getusername}/${env:USER}/g' "$f" ;;
-    off) sed -i 's/\${env:USER}/${input:getusername}/g' "$f" ;;
-    *)   echo "usage: tasks-user on|off"; return 1 ;;
-  esac
-  grep -c 'env:USER' "$f" | xargs printf '%s use(s) of ${env:USER}\n'
-}
-```
-
-Run it from the project root: `tasks-user on` before working in Neovim, `tasks-user off` before committing. `off` turns every `${env:USER}` in the file back into the input, so check `git diff` if the file used `${env:USER}` elsewhere. Replace `getusername` with your input's id. To keep it on and out of `git status`: `git update-index --skip-worktree .vscode/tasks.json` (undo with `--no-skip-worktree` before pulling changes to the file).
+**VS Code tasks and launch configs.** Tasks from `.vscode/tasks.json` in the current directory show up in `<leader>or` by their label, and configurations from `.vscode/launch.json` in the debugger's `<F5>` list (a `preLaunchTask` runs through overseer first). `inputs` of type `promptString` become a prompt, `pickString` a picker; `${workspaceFolder}`, `${file}`, `${env:VAR}` and `dependsOn` work. Inputs of type `command` that run a shell command through the Tasks Shell Input extension (`"command": "shellCommand.execute"`, the command in `args.command`) are run by this config (`lua/config/vscode_inputs.lua`): one line of output is used as is (also with `useFirstResult`), several open a picker. In `launch.json` they run when the debugger connects, after the `preLaunchTask`, so e.g. a debug port read with `docker ps` from the container that task started is found. Other `command` inputs (other extensions) and `${command:...}` variables are not supported.
 
 ### Git (fugitive)
 Everything starts from `:G`. Typical commit: `:G`, `=` on each file to review it, `s` what you want, `cc`, write the message, `:wq`.

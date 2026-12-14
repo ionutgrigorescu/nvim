@@ -51,5 +51,11 @@ return {
     for _, template in ipairs(extra) do
       overseer.register_template(template)
     end
+
+    -- .vscode/tasks.json inputs that run a shell command (Tasks Shell Input,
+    -- e.g. whoami); see config/vscode_inputs.lua
+    overseer.add_template_hook({ module = "vscode" }, function(task_defn)
+      require("config.vscode_inputs").resolve_task(task_defn)
+    end)
   end,
 }

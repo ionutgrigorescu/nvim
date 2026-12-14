@@ -71,6 +71,9 @@ return {
       local dap_python = require("dap-python")
       dap_python.setup(vim.g.debugpy_python or vim.fn.exepath("python3"))
       dap_python.test_runner = "pytest"
+      -- .vscode/launch.json inputs that run a shell command (Tasks Shell
+      -- Input, e.g. a debug port from `docker ps`); see config/vscode_inputs.lua
+      require("config.vscode_inputs").setup_dap()
       dap_python.resolve_python = function()
         local ok, venv = pcall(function() return require("venv-selector").python() end)
         if ok and venv and venv ~= "" then return venv end
