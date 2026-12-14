@@ -26,6 +26,7 @@ cmd_for() { # conda package -> command it provides ("" = Python module)
     c-compiler) echo cc ;;
     cxx-compiler) echo c++ ;;
     pyright) echo pyright-langserver ;;
+    python-lsp-server) echo pylsp ;;
     postgresql) echo psql ;;
     sqlite) echo sqlite3 ;;
     python) echo python3 ;;

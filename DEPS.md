@@ -46,7 +46,7 @@ The editor starts without these; the feature that needs one stays off.
 
 | Package | Without it |
 |---|---|
-| `pyright`, `ruff` | no Python language server (completion, go to definition, diagnostics) |
+| `pyright`, `ruff` | no Python language server (completion, go to definition, diagnostics). Without pyright, `python-lsp-server` (pylsp, in Anaconda's defaults) is used if installed: completion, go to definition, hover, rename, but no type checking; ruff still lints |
 | `bash-language-server`, `shellcheck` | no shell language server / shellcheck diagnostics |
 | `black`, `isort`, `go-shfmt` | `<leader>F` falls back to the language server |
 | `debugpy` | no debugger (nvim-dap) |

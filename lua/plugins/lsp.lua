@@ -2,8 +2,8 @@ return {
   -- Language servers through Neovim's own LSP client (0.11+ API);
   -- nvim-lspconfig only supplies the default settings of each server. The
   -- servers come from PATH (e.g. a conda environment):
-  --   pyright (pyright-langserver), ruff, bash-language-server, with
-  --   shellcheck for its diagnostics.
+  --   pyright (pyright-langserver) or, without it, pylsp; ruff;
+  --   bash-language-server, with shellcheck for its diagnostics.
   -- A server that isn't installed is skipped.
   {
     "neovim/nvim-lspconfig",
@@ -73,22 +73,45 @@ return {
         settings = { bashIde = { shellcheckArguments = "" } },
       })
 
+      -- python-lsp-server (pylsp), the fallback when pyright isn't installed
+      -- (e.g. conda channels without it; Anaconda's defaults has pylsp).
+      -- Completion, go to definition, hover, references and rename through
+      -- jedi; no type checking. Its own linters are off, ruff lints. jedi
+      -- reads the activated environment's packages.
+      local active_env = require("config.python").active_env()
+      vim.lsp.config("pylsp", {
+        settings = {
+          pylsp = {
+            plugins = {
+              pycodestyle = { enabled = false },
+              pyflakes = { enabled = false },
+              mccabe = { enabled = false },
+              autopep8 = { enabled = false },
+              yapf = { enabled = false },
+              jedi = active_env and { environment = active_env .. "/bin/python" } or {},
+            },
+          },
+        },
+      })
+
       vim.lsp.config("ruff", {
-        -- pyright owns hover docs; ruff would otherwise race it with an
-        -- empty response, so K sometimes showed nothing.
+        -- pyright (or pylsp) owns hover docs; ruff would otherwise race it
+        -- with an empty response, so K sometimes showed nothing.
         on_attach = function(client)
           client.server_capabilities.hoverProvider = false
         end,
       })
 
-      -- Start each server only when its program is installed.
-      for server, bin in pairs({
-        pyright = "pyright-langserver",
-        ruff = "ruff",
-        bashls = "bash-language-server",
-      }) do
-        if vim.fn.executable(bin) == 1 then vim.lsp.enable(server) end
+      -- Start each server only when its program is installed; pylsp only
+      -- when pyright isn't.
+      local function have(bin) return vim.fn.executable(bin) == 1 end
+      if have("pyright-langserver") then
+        vim.lsp.enable("pyright")
+      elseif have("pylsp") then
+        vim.lsp.enable("pylsp")
       end
+      if have("ruff") then vim.lsp.enable("ruff") end
+      if have("bash-language-server") then vim.lsp.enable("bashls") end
     end,
   },
   -- Autocomplete Box Menu

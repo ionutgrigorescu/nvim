@@ -30,7 +30,7 @@ dependencies:
   - cxx-compiler
   - make
   # Language servers and linters
-  - pyright
+  - pyright             # or, if your channels lack it: python-lsp-server
   - ruff
   - bash-language-server
   - shellcheck          # diagnostics shown through bash-language-server
