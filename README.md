@@ -263,7 +263,7 @@ For single hunks while editing, gitsigns is quicker (see Git Hunks); for reviewi
 | A file inside the submodule | The submodule's own status | The file change, in the submodule's repository |
 | A file in the main project | The main project's; the submodule is one line (`M libs/foo`: new commits or modified content) | The submodule's commit pointer in the main project, not its files |
 
-Usual flow: open a file in the submodule, `:G`, stage and `cc` there, `:G push`; then open a file in the main project, `:G`, `s` on the submodule line (the new pointer) and `cc`. `=` on the submodule line in the main project shows only the pointer change (`Subproject commit abc… → def…`); for the file diff, use the submodule's own `:G`. `:cd` into the submodule to point diffview and the other git tools at it whichever file is open.
+Usual flow: open a file in the submodule, `:G`, stage and `cc` there, `:G push`; then open a file in the main project, `:G`, `s` on the submodule line (the new pointer) and `cc`. `=` on the submodule line in the main project shows only the pointer change (`Subproject commit abc… → def…`); for the file diff, use the submodule's own `:G`. `:cd` into the submodule to point diffview and the other git tools at it whichever file is open; `:cd -` goes back to the previous directory (`:cd ..` to the parent, `:pwd` shows where you are). `:lcd path/to/submodule` changes it for the current window only (other windows stay in the main project; `:lcd -` undoes it).
 
 ### Git (diffview / lazygit)
 | Keybinding | Action |
