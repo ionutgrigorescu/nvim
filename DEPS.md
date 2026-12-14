@@ -63,7 +63,7 @@ Each one is commented out in `environment.yml`; uncomment the ones your channels
 | `tree-sitter-cli` | installs treesitter parsers for Python, YAML, Bash, JSON, TOML, SQL, ... (highlighting, folding, `af`/`ic` text objects). Without it only the parsers bundled with Neovim are used |
 | `fd-find` | venv-selector (`<leader>vs`). Telescope's file finder uses `rg` without it |
 | `lazygit` | `<leader>gl` |
-| `duckdb-cli` | `:DQ`, and `duckdb:` connections in vim-dadbod. `:DQR` runs DuckDB on the server instead, so it needs it there, not here |
+| `duckdb-cli` | DuckDB for `:DQ` (Parquet, DuckDB SQL; without it `:DQ` uses Python's built-in SQLite on CSV/TSV), and `duckdb:` connections in vim-dadbod. `:DQR` runs DuckDB on the server instead, so it needs it there, not here |
 | `jupytext` | opens `.ipynb` notebooks as percent-format Python (jupytext.nvim); without it they open as JSON |
 
 ## Per project

@@ -62,16 +62,19 @@ return {
         "tpope/vim-dadbod",
         cmd = { "DB" },
         init = function()
-          -- :DQ <sql> — run <sql> on DuckDB with `%` replaced by the current
-          -- file (CSV/TSV/Parquet are queried directly). If the query has no
-          -- FROM, the current file is appended as the source:
+          -- :DQ <sql> — run <sql> on the current file with `%` replaced by
+          -- the file. If the query has no FROM, the current file is appended
+          -- as the source:
           --   :DQ select a from % where score > 0.799
           --   :DQ select a where score > 0.799
           --   :DQ select count(*)
-          -- Substitute `%` with the file and add `from <file>` if the query
-          -- has no FROM clause.
-          local function build_sql(args, path)
-            local file = '"' .. path .. '"'
+          -- With the DuckDB CLI: DuckDB through vim-dadbod (CSV/TSV/Parquet).
+          -- Without it: scripts/csvsql.py, which loads a CSV/TSV into an
+          -- in-memory SQLite table with the Python standard library (no
+          -- Parquet or DuckDB-only SQL).
+          -- Substitute `%` with the source (a quoted file name, or a table)
+          -- and add `from <source>` if the query has no FROM clause.
+          local function build_sql(args, file)
             local sql = args:gsub("%%", function() return file end)
             if not sql:lower():find("%f[%w]from%f[%W]") then
               local where = sql:lower():find("%f[%w]where%f[%W]")
@@ -81,23 +84,49 @@ return {
             return sql
           end
 
-          -- Only when the DuckDB CLI is installed (:DQR needs it on the
-          -- server instead, not here).
-          if vim.fn.executable("duckdb") == 1 then
-            vim.api.nvim_create_user_command("DQ", function(o)
-              -- DuckDB runs locally and needs a real file. For remote buffers
-              -- (scp:// or oil-ssh://), unnamed buffers or unsaved edits, query
-              -- a temp copy of the buffer contents instead.
-              local path = vim.fn.expand("%:p")
-              if vim.fn.filereadable(path) == 0 or vim.bo.modified then
-                local ext = vim.fn.fnamemodify(path, ":e")
-                if ext == "" then ext = (vim.bo.filetype == "csv") and "csv" or "tsv" end
-                path = vim.fn.tempname() .. "." .. ext
-                vim.fn.writefile(vim.api.nvim_buf_get_lines(0, 0, -1, false), path)
-              end
-              vim.cmd("DB duckdb: " .. build_sql(o.args, path))
-            end, { nargs = "+", desc = "DuckDB query on the current file (% = file)" })
+          -- Show query output in a scratch split; q closes it.
+          local function show_result(title, text)
+            local lines = vim.split(text:gsub("\n$", ""), "\n")
+            local buf = vim.api.nvim_create_buf(false, true)
+            vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+            vim.bo[buf].bufhidden = "wipe"
+            vim.api.nvim_buf_set_name(buf, string.format("%s (%d)", title, buf))
+            vim.cmd("botright 15split")
+            vim.api.nvim_win_set_buf(0, buf)
+            vim.keymap.set("n", "q", "<cmd>close<CR>", { buffer = buf })
           end
+
+          local csvsql = vim.fn.stdpath("config") .. "/scripts/csvsql.py"
+
+          vim.api.nvim_create_user_command("DQ", function(o)
+            -- The query runs locally and needs a real file. For remote buffers
+            -- (scp:// or oil-ssh://), unnamed buffers or unsaved edits, query
+            -- a temp copy of the buffer contents instead.
+            local path = vim.fn.expand("%:p")
+            if vim.fn.filereadable(path) == 0 or vim.bo.modified then
+              local ext = vim.fn.fnamemodify(path, ":e")
+              if ext == "" then ext = (vim.bo.filetype == "csv") and "csv" or "tsv" end
+              path = vim.fn.tempname() .. "." .. ext
+              vim.fn.writefile(vim.api.nvim_buf_get_lines(0, 0, -1, false), path)
+            end
+            if vim.fn.executable("duckdb") == 1 then
+              vim.cmd("DB duckdb: " .. build_sql(o.args, '"' .. path .. '"'))
+              return
+            end
+            local python = vim.fn.exepath("python3")
+            if python == "" then
+              vim.notify("DQ: needs duckdb or python3 on PATH", vim.log.levels.ERROR)
+              return
+            end
+            local sql = build_sql(o.args, "t")
+            vim.system({ python, "-I", csvsql, path, sql }, { text = true }, function(res)
+              vim.schedule(function()
+                local out = res.stdout or ""
+                if res.code ~= 0 then out = out .. (res.stderr or "") end
+                show_result("dq://" .. vim.fn.fnamemodify(path, ":t"), out)
+              end)
+            end)
+          end, { nargs = "+", desc = "SQL query on the current CSV/TSV file (% = file)" })
 
           -- :DQR [host] <sql> — run the query with the *remote* DuckDB over
           -- SSH (nothing is transferred; needs `duckdb` on the server).
@@ -138,7 +167,7 @@ return {
               end
             end
             vim.g.dqr_last_host = host
-            local sql = path and build_sql(args, path) or args:gsub("%%", function() return path or "%" end)
+            local sql = path and build_sql(args, '"' .. path .. '"') or args:gsub("%%", function() return path or "%" end)
             local ssh = vim.g.dqr_ssh_cmd or { "ssh", "-o", "BatchMode=yes" }
             local cmd = vim.list_extend(vim.deepcopy(ssh), { host, "duckdb -c " .. vim.fn.shellescape(sql) })
             vim.notify("DQR: running on " .. host .. " ...", vim.log.levels.INFO)

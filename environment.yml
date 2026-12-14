@@ -52,5 +52,5 @@ dependencies:
   # - fd-find         # venv-selector; Telescope uses rg without it
   # - tree-sitter-cli   # parsers beyond the ones bundled with Neovim
   # - lazygit           # <leader>gl
-  # - duckdb-cli        # :DQ and DuckDB connections in vim-dadbod
+  # - duckdb-cli        # DuckDB for :DQ (else Python's SQLite) and vim-dadbod
   # - jupytext          # open .ipynb as Python (jupytext.nvim)
