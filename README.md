@@ -192,6 +192,15 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 | `<leader>th` | Open standard terminal in a horizontal split |
 | `<Esc><Esc>` | (terminal mode) Leave insert mode; a single `<Esc>` still reaches the program |
 
+### Tabs
+| Keybinding | Action |
+| --- | --- |
+| `<leader>Tn` / `<leader>Tp` | Next / previous tab (built in: `gt` / `gT`) |
+| `<leader>T1` … `<leader>T9` | Go to tab 1–9 |
+| `<leader>Tb` | Back to the last used tab |
+| `<leader>Tt` / `<leader>Tc` / `<leader>To` | New tab / close tab / close the other tabs |
+| `<leader>T>` / `<leader>T<` | Move the tab right / left |
+| `<C-t>` | (nvim-tree, Telescope) open the selected file in a new tab |
 ### Jupyter cells (molten)
 | Keybinding | Action |
 | --- | --- |

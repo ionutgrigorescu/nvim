@@ -75,3 +75,16 @@ map("n", "<leader>th", ":new<CR>:terminal<CR>", { desc = "Terminal (horizontal)"
 -- the program, e.g. a REPL's vi-mode)
 map("t", "<Esc><Esc>", [[<C-\><C-n>]], { desc = "Exit terminal mode" })
 map("n", "<leader>ipdb", "^iimport ipdb; ipdb.set_trace(context=10)<CR><ESC>", { desc = "Insert ipdb breakpoint" })
+
+-- Tabs, under <leader>T
+map("n", "<leader>Tn", "<cmd>tabnext<CR>", { desc = "Next tab" })
+map("n", "<leader>Tp", "<cmd>tabprevious<CR>", { desc = "Previous tab" })
+map("n", "<leader>Tb", "g<Tab>", { desc = "Back to the last used tab" })
+map("n", "<leader>Tt", "<cmd>tabnew<CR>", { desc = "New tab" })
+map("n", "<leader>Tc", "<cmd>tabclose<CR>", { desc = "Close tab" })
+map("n", "<leader>To", "<cmd>tabonly<CR>", { desc = "Close the other tabs" })
+map("n", "<leader>T>", "<cmd>tabmove +1<CR>", { desc = "Move tab right" })
+map("n", "<leader>T<", "<cmd>tabmove -1<CR>", { desc = "Move tab left" })
+for i = 1, 9 do
+  map("n", "<leader>T" .. i, "<cmd>tabnext " .. i .. "<CR>", { desc = "Go to tab " .. i })
+end

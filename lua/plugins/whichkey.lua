@@ -6,6 +6,9 @@ return {
   event = "VeryLazy",
   opts = {
     delay = 400,
+    -- Alphabetical (a A b B ...), groups mixed in; symbols and special keys
+    -- (<CR>, <Tab>, ...) after the letters. The default puts groups last.
+    sort = { "alphanum", "mod" },
     spec = {
       { "<leader>c",  group = "copy / csv" },
       { "<leader>D",  group = "database" },
@@ -19,6 +22,7 @@ return {
       { "<leader>m",  group = "molten (jupyter)" },
       { "<leader>n",  group = "file tree" },
       { "<leader>t",  group = "test / toggle / terminal" },
+      { "<leader>T",  group = "tabs" },
       { "<leader>v",  group = "venv" },
     },
   },
