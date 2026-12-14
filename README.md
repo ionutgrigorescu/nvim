@@ -185,12 +185,12 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 ### Terminals
 | Keybinding | Action |
 | --- | --- |
-| `<C-\>` | Toggle the toggleterm shell (bottom split). Works from normal, insert and terminal mode; the shell keeps running while hidden. `2<C-\>` = second shell, `:ToggleTerm direction=float` / `vertical` for other layouts |
+| `<M-\>` (Alt-\) | Toggle the toggleterm shell (bottom split). Works from normal, insert and terminal mode; the shell keeps running while hidden. In a terminal it hides that one (also a floating one). `2<M-\>` = second shell, `:ToggleTerm direction=float` / `vertical` for other layouts. On macOS, iTerm2 needs Option set to "Esc+" for Alt keys |
 | `<leader>tT` | Same toggle from normal mode |
 | `<leader>tF` | Toggle a separate shell in a floating window |
 | `<leader>tv` | Open standard terminal in a vertical split |
 | `<leader>th` | Open standard terminal in a horizontal split |
-| `<Esc><Esc>` | (terminal mode) Leave insert mode; a single `<Esc>` still reaches the program |
+| `<Esc><Esc>` or `<C-\><C-n>` | (terminal mode) Go to normal mode, to scroll, select and copy the output (`v`, `y`); `i` goes back to typing. A single `<Esc>` still reaches the program |
 
 ### Tabs
 | Keybinding | Action |
