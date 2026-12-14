@@ -155,6 +155,7 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 | `<leader>fg` | Live grep (Search text in files) |
 | `<leader>fb` | Search open buffers |
 | `<leader>fh` | Search help manuals |
+| `<leader>fF` / `<leader>fG` | Find files / live grep including git-ignored and hidden files |
 | `<leader>fr` | LSP references (when a server is attached) |
 | `<leader>fs` / `<leader>fS` | LSP symbols in buffer / workspace |
 | `<leader>fd` / `<leader>fD` | Diagnostics in buffer / workspace |
@@ -317,7 +318,7 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 ### Diagnostic / Error Navigation
 | Keybinding | Action |
 | --- | --- |
-| `gl` | Open floating window showing the full diagnostic error message |
+| `gl` / `<leader>e` | Open floating window showing the full diagnostic error message |
 | `[d` | Jump cursor to the previous error |
 | `]d` | Jump cursor to the next error |
 

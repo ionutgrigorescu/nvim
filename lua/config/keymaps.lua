@@ -15,6 +15,7 @@ map("n", "<Space>", "za", { desc = "Toggle code fold" })
 
 -- Diagnostic / Error Navigation
 map("n", "gl", vim.diagnostic.open_float, { desc = "Show full diagnostic error" })
+map("n", "<leader>e", vim.diagnostic.open_float, { desc = "Show full diagnostic error" })
 map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, { desc = "Previous error" })
 map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, { desc = "Next error" })
 
@@ -53,6 +54,15 @@ map("n", "<leader>ff", ":Telescope find_files<CR>", { desc = "Find Files" })
 map("n", "<leader>fg", ":Telescope live_grep<CR>", { desc = "Live Grep (Search contents)" })
 map("n", "<leader>fb", ":Telescope buffers<CR>", { desc = "Search Open Buffers" })
 map("n", "<leader>fh", ":Telescope help_tags<CR>", { desc = "Search Help Manuals" })
+-- Same, but including git-ignored and hidden files (venvs, build output,
+-- ...); .git itself stays out.
+local all_files = { "--no-ignore", "--hidden", "--glob", "!.git/" }
+map("n", "<leader>fF", function()
+  require("telescope.builtin").find_files({ find_command = vim.list_extend({ "rg", "--files" }, all_files) })
+end, { desc = "Find Files (incl. ignored/hidden)" })
+map("n", "<leader>fG", function()
+  require("telescope.builtin").live_grep({ additional_args = all_files })
+end, { desc = "Live Grep (incl. ignored/hidden)" })
 
 -- Navigation
 map("n", "<C-Left>", "b")
