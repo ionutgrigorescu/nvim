@@ -68,6 +68,9 @@ return {
           --   :DQ select a from % where score > 0.799
           --   :DQ select a where score > 0.799
           --   :DQ select count(*)
+          -- Whether the first row is a header is detected; without one the
+          -- columns are column0, column1, ... :DQ! treats the first row as
+          -- data.
           -- With the DuckDB CLI: DuckDB through vim-dadbod (CSV/TSV/Parquet).
           -- Without it: scripts/csvsql.py, which loads a CSV/TSV into an
           -- in-memory SQLite table with the Python standard library (no
@@ -110,7 +113,11 @@ return {
               vim.fn.writefile(vim.api.nvim_buf_get_lines(0, 0, -1, false), path)
             end
             if vim.fn.executable("duckdb") == 1 then
-              vim.cmd("DB duckdb: " .. build_sql(o.args, '"' .. path .. '"'))
+              local source = '"' .. path .. '"'
+              if o.bang then
+                source = "read_csv('" .. path:gsub("'", "''") .. "', header = false)"
+              end
+              vim.cmd("DB duckdb: " .. build_sql(o.args, source))
               return
             end
             local python = vim.fn.exepath("python3")
@@ -119,14 +126,16 @@ return {
               return
             end
             local sql = build_sql(o.args, "t")
-            vim.system({ python, "-I", csvsql, path, sql }, { text = true }, function(res)
+            local cmd = { python, "-I", csvsql, path, sql }
+            if o.bang then table.insert(cmd, "--no-header") end
+            vim.system(cmd, { text = true }, function(res)
               vim.schedule(function()
                 local out = res.stdout or ""
                 if res.code ~= 0 then out = out .. (res.stderr or "") end
                 show_result("dq://" .. vim.fn.fnamemodify(path, ":t"), out)
               end)
             end)
-          end, { nargs = "+", desc = "SQL query on the current CSV/TSV file (% = file)" })
+          end, { nargs = "+", bang = true, desc = "SQL query on the current CSV/TSV file (% = file; ! = no header row)" })
 
           -- :DQR [host] <sql> — run the query with the *remote* DuckDB over
           -- SSH (nothing is transferred; needs `duckdb` on the server).

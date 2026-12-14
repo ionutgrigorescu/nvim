@@ -274,7 +274,7 @@ For single hunks while editing, gitsigns is quicker (see Git Hunks); for reviewi
 | `<leader>Df` | Find the DB buffer for the current file |
 | `:DQR [host] <sql>` | Same query, but run by the **remote** `duckdb` over SSH, nothing transferred. In an `scp://` / `oil-ssh://` buffer the host and `%` come from the buffer; otherwise give the host first (omit it to reuse the last one). Result in a scratch split, `q` closes. Needs `duckdb` on the server (`curl -L https://install.duckdb.org \| sh`), not locally. |
 | `:DB <url> <sql>` | Run a one-off query, result in a split (`%` is **not** expanded here) |
-| `:DQ <sql>` | SQL query on the current CSV/TSV file (with the `duckdb` CLI: DuckDB, also Parquet; without it: Python's built-in SQLite, numeric columns typed as numbers, result in a split, `q` closes): `%` = the file, and if there is no `FROM` the file is used as the source. Remote (`scp://`, `oil-ssh://`), unnamed or unsaved buffers are queried from a temp copy of their contents. `:DQ select a from % where score > 0.799`, `:DQ select a where score > 0.799`, `:DQ select count(*)` |
+| `:DQ <sql>` | SQL query on the current CSV/TSV file (with the `duckdb` CLI: DuckDB, also Parquet; without it: Python's built-in SQLite, numeric columns typed as numbers, result in a split, `q` closes). A missing header row is detected (columns are then `column0`, `column1`, …); `:DQ!` forces "no header": `%` = the file, and if there is no `FROM` the file is used as the source. Remote (`scp://`, `oil-ssh://`), unnamed or unsaved buffers are queried from a temp copy of their contents. `:DQ select a from % where score > 0.799`, `:DQ select a where score > 0.799`, `:DQ select count(*)` |
 
 ### Navigation (flash / oil / trouble / grug-far)
 | Keybinding | Action |

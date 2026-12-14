@@ -1,13 +1,15 @@
 """Run one SQL query on a CSV/TSV file, with only the Python standard library.
 
 Used by :DQ in Neovim when the DuckDB CLI is not installed:
-    python3 -I csvsql.py <file> <sql>
+    python3 -I csvsql.py <file> <sql> [--no-header]
 The file is loaded into an in-memory SQLite table called t. Columns whose
 values are all integers or all numbers get INTEGER / REAL types, so
 `score > 0.799` compares numbers. The delimiter is sniffed (comma, tab,
 semicolon, pipe). Leading "##" lines (VCF meta) are skipped and a "#" at the
-start of the header line is dropped (#CHROM -> CHROM). Prints an aligned
-table.
+start of the header line is dropped (#CHROM -> CHROM). Whether the first
+row is a header is guessed (see guess_header); without one, or with --no-header,
+the columns are named column0, column1, ... like DuckDB does. Prints an
+aligned table.
 """
 
 import csv
@@ -40,16 +42,42 @@ def convert(value, kind):
     return value
 
 
+def is_number(value):
+    try:
+        float(value)
+        return True
+    except ValueError:
+        return False
+
+
+def guess_header(rows):
+    """A header row if a column whose other values are all numbers has a
+    non-number in the first row; also when no column is numeric (all text:
+    can't tell, and a header is the common case)."""
+    first, rest = rows[0], [r for r in rows[1:] if r]
+    numeric = []
+    for i in range(len(first)):
+        values = [r[i] for r in rest if i < len(r) and r[i] != ""]
+        if values and all(is_number(v) for v in values):
+            numeric.append(i)
+    if not numeric:
+        return True
+    return any(not is_number(first[i]) for i in numeric)
+
+
 def main():
-    if len(sys.argv) != 3:
-        sys.exit("usage: csvsql.py <file> <sql>")
-    path, sql = sys.argv[1], sys.argv[2]
+    args = [a for a in sys.argv[1:] if a != "--no-header"]
+    force_no_header = len(args) != len(sys.argv) - 1
+    if len(args) != 2:
+        sys.exit("usage: csvsql.py <file> <sql> [--no-header]")
+    path, sql = args
 
     with open(path, newline="", encoding="utf-8", errors="replace") as f:
         lines = [line for line in f if not line.startswith("##")]
     if not lines:
         sys.exit(f"{path}: empty")
-    if lines[0].startswith("#"):
+    hash_header = lines[0].startswith("#")
+    if hash_header:
         lines[0] = lines[0][1:]
 
     sample = "".join(lines[:50])
@@ -58,7 +86,17 @@ def main():
     except csv.Error:
         dialect = csv.excel_tab if "\t" in lines[0] else csv.excel
     rows = list(csv.reader(io.StringIO("".join(lines)), dialect))
-    header, data = rows[0], [r for r in rows[1:] if r]
+    if force_no_header:
+        has_header = False
+    elif hash_header:
+        has_header = True  # "#CHROM ..." style
+    else:
+        has_header = guess_header(rows)
+    if has_header:
+        header, data = rows[0], [r for r in rows[1:] if r]
+    else:
+        data = [r for r in rows if r]
+        header = [f"column{i}" for i in range(max(len(r) for r in data))]
 
     # Unique, non-empty column names
     names, used = [], set()
