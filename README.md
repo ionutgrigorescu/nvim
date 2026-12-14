@@ -228,6 +228,32 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 | `<leader>oq` | Quick action on the most recent task |
 | `<leader>ol` | Re-run the last task |
 
+### Git (fugitive)
+Everything starts from `:G`. Typical commit: `:G`, `=` on each file to review it, `s` what you want, `cc`, write the message, `:wq`.
+
+| In the `:G` status window | Action |
+| --- | --- |
+| `s` / `u` / `-` | Stage / unstage / toggle the file, hunk, or selected lines (visual mode) under the cursor |
+| `=` | Expand / collapse the inline diff of the file (then `s` / `u` work per hunk) |
+| `<Enter>` / `dv` | Open the file / side-by-side diff of it |
+| `X` | Discard the change (no undo) |
+| `cc` / `ca` / `ce` | Commit / amend (edit message) / amend (keep message). An empty message aborts |
+| `czz` / `czp` | Stash / pop the stash |
+| `g?` / `gq` | All keys / close the window |
+
+| Command | Action |
+| --- | --- |
+| `:G <args>` | Any git command: `:G push`, `:G pull --rebase`, `:G switch -c feature`, `:G log --oneline` |
+| `:G blame` | Blame column. `<Enter>` on a line opens the commit, `~` re-blames from its parent, `gq` closes |
+| `:Gvdiffsplit [rev]` | Current file vs. the index (or `rev`, e.g. `HEAD~2`) side by side |
+| `:Gclog` | The current file's commits in the quickfix list (`]q` / `[q` to step through) |
+| `:Gread` / `:Gwrite` | Replace the buffer with the index version (undo with `u`) / stage the whole file |
+| `:GMove <name>` / `:GDelete` | `git mv` / `git rm`, keeping the buffer in sync |
+| `:GBrowse` | Open the file (or the selected lines) on GitHub (vim-rhubarb) |
+| `:Gvdiffsplit!` | In a conflicted file: three-way view, yours (`//2`) left, theirs (`//3`) right. In the middle, `:diffget //2` or `:diffget //3` takes that side for the hunk; save, then `s` in `:G` marks it resolved |
+
+For single hunks while editing, gitsigns is quicker (see Git Hunks); for reviewing a whole change set or a file's history, diffview (below).
+
 ### Git (diffview / lazygit)
 | Keybinding | Action |
 | --- | --- |
