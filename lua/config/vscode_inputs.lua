@@ -213,7 +213,79 @@ end
 
 -- ---------------------------------------------------------------- overseer
 
--- For overseer.add_template_hook({ module = "vscode" }, ...): overseer leaves
+-- VS Code asks for every input when a task runs, with the default
+-- preselected. overseer asks only for params without a default, so a
+-- pickString / promptString with a default was used silently. Ask for each
+-- one that no caller has set: a picker with the default first, or a prompt
+-- prefilled with it. Escape cancels the task.
+local function ask_params(schema, params, done)
+  local names = vim.tbl_keys(schema)
+  table.sort(names)
+  local i = 0
+  local function next_param()
+    i = i + 1
+    local name = names[i]
+    if not name then return done(true) end
+    local p = schema[name]
+    if params[name] ~= nil then return next_param() end
+    local prompt = p.desc or name
+    if p.choices then
+      -- enum: { "a", "b" }; namedEnum: { label = value }
+      local items = {}
+      if vim.islist(p.choices) then
+        for _, v in ipairs(p.choices) do table.insert(items, { label = v, value = v }) end
+      else
+        for label, v in pairs(p.choices) do table.insert(items, { label = label, value = v }) end
+        table.sort(items, function(a, b) return a.label < b.label end)
+      end
+      for idx, item in ipairs(items) do
+        if p.default ~= nil and (item.value == p.default or item.label == p.default) then
+          item.label = item.label .. "  (default)"
+          table.insert(items, 1, table.remove(items, idx))
+          break
+        end
+      end
+      vim.ui.select(items, { prompt = prompt, format_item = function(it) return it.label end }, function(choice)
+        if not choice then return done(false) end
+        params[name] = choice.value
+        vim.schedule(next_param)
+      end)
+    else
+      vim.ui.input({ prompt = prompt .. ": ", default = p.default }, function(value)
+        if value == nil then return done(false) end
+        params[name] = value
+        vim.schedule(next_param)
+      end)
+    end
+  end
+  next_param()
+end
+
+-- Call after overseer.setup().
+function M.setup_overseer()
+  local overseer = require("overseer")
+  local template = require("overseer.template")
+
+  overseer.add_template_hook({ module = "vscode" }, function(task_defn)
+    M.resolve_task(task_defn)
+  end)
+
+  local build_task_args = template.build_task_args
+  template.build_task_args = function(tmpl, opts, callback)
+    local schema = tmpl.params
+    if not (tmpl.module and tmpl.module:match("vscode")) or type(schema) ~= "table"
+      or vim.tbl_isempty(schema) or opts.disallow_prompt then
+      return build_task_args(tmpl, opts, callback)
+    end
+    opts.params = opts.params or {}
+    ask_params(schema, opts.params, function(ok)
+      if not ok then return callback() end -- cancelled
+      build_task_args(tmpl, opts, callback)
+    end)
+  end
+end
+
+-- Template hook (setup_overseer): overseer leaves
 -- "${input:<id>}" of shell inputs in the task; fill it in from tasks.json.
 function M.resolve_task(task_defn)
   local dir = vim.fs.find(".vscode", { upward = true, type = "directory", path = vim.fn.getcwd() })[1]

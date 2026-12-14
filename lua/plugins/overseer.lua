@@ -52,10 +52,9 @@ return {
       overseer.register_template(template)
     end
 
-    -- .vscode/tasks.json inputs that run a shell command (Tasks Shell Input,
-    -- e.g. whoami); see config/vscode_inputs.lua
-    overseer.add_template_hook({ module = "vscode" }, function(task_defn)
-      require("config.vscode_inputs").resolve_task(task_defn)
-    end)
+    -- .vscode/tasks.json inputs: ask for pickString / promptString ones
+    -- like VS Code does, run shell-command ones (Tasks Shell Input, e.g.
+    -- whoami); see config/vscode_inputs.lua
+    require("config.vscode_inputs").setup_overseer()
   end,
 }
