@@ -18,16 +18,23 @@ To check what your conda channels offer without installing anything:
 conda env create -n nvim-check -f environment.yml --dry-run
 ```
 
-If a package is missing (`PackagesNotFoundError` names it), remove that line from a copy of the file. Most tools are optional, see below.
+`environment.yml` lists no channels, so conda uses the ones configured on your machine (`conda config --show channels`): conda-forge, Anaconda's defaults or an in-house mirror. The package names are conda-forge's. Your channels may lack some packages, and some tools (git, tig, ...) may already be installed machine-wide. `conda-check.sh` sorts every package in the file into `system` (its command is already on `PATH`), `conda` (your channels have it) or `MISSING`, and writes `environment.trimmed.yml` with only the `conda` ones, so the update can't fail on a missing package:
+
+```bash
+conda activate dev
+bash conda-check.sh
+conda env update -n dev -f environment.trimmed.yml
+```
+
+Most tools are optional, see below. On conda-forge, add `-c conda-forge` to the commands.
 
 ## Required
 
 | Package | Used by |
 |---|---|
-| `nvim` >= 0.12 | the editor. Note that conda's `neovim` package is the Python client, not the editor |
+| Neovim >= 0.12 | the editor: conda's `nvim` package if your channels have 0.12 or later (commented out in `environment.yml`; conda's `neovim` package is the Python client, not the editor), else the official release from https://github.com/neovim/neovim/releases, unpacked anywhere with its `bin/` on `PATH` (no root needed) |
 | `git` | lazy.nvim, fugitive, gitsigns, diffview |
 | `ripgrep` | Telescope live grep, grug-far, todo-comments |
-| `fd-find` | Telescope find files, venv-selector |
 | `nodejs` | pyright and bash-language-server run on Node |
 | `c-compiler`, `cxx-compiler`, `make` | telescope-fzf-native (built by lazy.nvim on install) |
 | `curl`, `tar`, `unzip`, `gzip` | downloads |
@@ -54,6 +61,7 @@ Each one is commented out in `environment.yml`; uncomment the ones your channels
 | Package | Adds |
 |---|---|
 | `tree-sitter-cli` | installs treesitter parsers for Python, YAML, Bash, JSON, TOML, SQL, ... (highlighting, folding, `af`/`ic` text objects). Without it only the parsers bundled with Neovim are used |
+| `fd-find` | venv-selector (`<leader>vs`). Telescope's file finder uses `rg` without it |
 | `lazygit` | `<leader>gl` |
 | `duckdb-cli` | `:DQ`, and `duckdb:` connections in vim-dadbod. `:DQR` runs DuckDB on the server instead, so it needs it there, not here |
 | `jupytext` | opens `.ipynb` notebooks as percent-format Python (jupytext.nvim); without it they open as JSON |

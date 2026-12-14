@@ -6,7 +6,7 @@ Welcome to this comprehensive Neovim configuration! It needs **Neovim 0.12+**, a
 - `init.lua` - The entry point which bootstraps `lazy.nvim` and loads all other settings.
 - `lua/config/` - Contains core Neovim settings (`options.lua`, `keymaps.lua`, `autocmds.lua`).
 - `lua/plugins/` - Modular configuration files for each installed plugin.
-- `environment.yml` - The external tools as a conda environment.
+- `environment.yml` - The external tools as a conda environment; `conda-check.sh` trims it to what your channels have and your machine lacks.
 
 ### Optional private layer
 `init.lua` also loads a second folder when it exists: `~/.config/nvim-private` (or `$NVIM_PRIVATE`). Its `lua/private/init.lua` runs before the plugins load, and `lua/private/plugins/*.lua` are extra plugin specs merged with these. Use it for machine- or person-specific plugins that don't belong in a shared config. The lists that other files may extend (treesitter `languages` / `filetypes` / `register`, which-key `spec`, telescope `defaults.file_ignore_patterns`, overseer `templates_extra`, render-markdown `file_types`) are in each plugin's `opts`, so a private spec extends them with an opts function:
@@ -27,7 +27,7 @@ With the private layer present, its plugins are pinned in its own `lazy-lock.jso
 
 ## 📦 Requirements
 
-Everything outside Neovim (ripgrep, fd, node, the language servers, black/isort, debugpy, the Python provider) is in **[environment.yml](environment.yml)**, installable with conda from conda-forge. **[DEPS.md](DEPS.md)** explains it, lists the optional tools (each feature that needs one switches on when the tool is found) and has a check script.
+Everything outside Neovim (ripgrep, node, the language servers, black/isort, debugpy, the Python provider) is in **[environment.yml](environment.yml)**, installable with conda from the channels configured on your machine. **[DEPS.md](DEPS.md)** explains it, lists the optional tools (each feature that needs one switches on when the tool is found) and has a check script.
 
 ---
 
