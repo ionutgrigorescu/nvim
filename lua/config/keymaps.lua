@@ -1,0 +1,67 @@
+local map = vim.keymap.set
+
+-- Visual Indenting
+map("v", "<", "<gv^", { desc = "Indent left (keep selection)" })
+map("v", ">", ">gv^", { desc = "Indent right (keep selection)" })
+
+-- Clear Search Highlight
+map("n", "<C-h>", ":noh<CR>", { silent = true, desc = "Clear search highlight" })
+
+-- Fold/Unfold code blocks with Spacebar (Fixed Case)
+map("n", "<Space>", "za", { desc = "Toggle code fold" })
+
+-- Formatting (<leader>F) is defined in plugins/format.lua (conform.nvim):
+-- isort + black for Python, language server fallback for everything else.
+
+-- Diagnostic / Error Navigation
+map("n", "gl", vim.diagnostic.open_float, { desc = "Show full diagnostic error" })
+map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, { desc = "Previous error" })
+map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, { desc = "Next error" })
+
+-- Copy diagnostics to the system clipboard. On the current line if any are
+-- there, otherwise every diagnostic in the buffer.
+map("n", "<leader>cd", function()
+  local line = vim.api.nvim_win_get_cursor(0)[1] - 1
+  local diags = vim.diagnostic.get(0, { lnum = line })
+  local scope = "line"
+  if vim.tbl_isempty(diags) then
+    diags = vim.diagnostic.get(0)
+    scope = "buffer"
+  end
+  if vim.tbl_isempty(diags) then
+    vim.notify("No diagnostics to copy", vim.log.levels.INFO)
+    return
+  end
+  local out = vim.tbl_map(function(d)
+    return string.format("%d:%d: %s", d.lnum + 1, d.col + 1, d.message)
+  end, diags)
+  local text = table.concat(out, "\n")
+  vim.fn.setreg("+", text)
+  vim.notify(string.format("Copied %d %s diagnostic(s) to clipboard", #diags, scope))
+end, { desc = "Copy diagnostics (line/buffer) to clipboard" })
+
+-- File Utilities
+map("n", "<leader>tb", "<cmd>AerialToggle!<CR>", { desc = "Toggle Code Outline" })
+map("n", "<leader>tl", "<cmd>TodoTelescope<CR>", { desc = "Search Workspace TODOs" })
+
+-- Modern File Explorer (NvimTree)
+map("n", "<leader>nt", ":NvimTreeToggle<CR>", { desc = "Toggle File Tree" })
+map("n", "<leader>nf", ":NvimTreeFindFile<CR>", { desc = "Find current file in tree" })
+
+-- Modern Fuzzy Finder (Telescope)
+map("n", "<leader>ff", ":Telescope find_files<CR>", { desc = "Find Files" })
+map("n", "<leader>fg", ":Telescope live_grep<CR>", { desc = "Live Grep (Search contents)" })
+map("n", "<leader>fb", ":Telescope buffers<CR>", { desc = "Search Open Buffers" })
+map("n", "<leader>fh", ":Telescope help_tags<CR>", { desc = "Search Help Manuals" })
+
+-- Navigation
+map("n", "<C-Left>", "b")
+map("n", "<C-Right>", "w")
+
+-- Terminal shortcuts
+map("n", "<leader>tv", ":vnew<CR>:terminal<CR>", { desc = "Terminal (vertical)" })
+map("n", "<leader>th", ":new<CR>:terminal<CR>", { desc = "Terminal (horizontal)" })
+-- Leave terminal insert mode with a double Escape (single Esc still reaches
+-- the program, e.g. a REPL's vi-mode)
+map("t", "<Esc><Esc>", [[<C-\><C-n>]], { desc = "Exit terminal mode" })
+map("n", "<leader>ipdb", "^iimport ipdb; ipdb.set_trace(context=10)<CR><ESC>", { desc = "Insert ipdb breakpoint" })

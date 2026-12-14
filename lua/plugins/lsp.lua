@@ -1,0 +1,152 @@
+return {
+  -- Language servers through Neovim's own LSP client (0.11+ API);
+  -- nvim-lspconfig only supplies the default settings of each server. The
+  -- servers come from PATH (e.g. a conda environment):
+  --   pyright (pyright-langserver), ruff, bash-language-server, with
+  --   shellcheck for its diagnostics.
+  -- A server that isn't installed is skipped.
+  {
+    "neovim/nvim-lspconfig",
+    config = function()
+      -- Inject nvim-cmp autocomplete capabilities into all servers globally
+      local capabilities = require("cmp_nvim_lsp").default_capabilities()
+      vim.lsp.config("*", { capabilities = capabilities })
+
+      -- Buffer-local keymaps once a server attaches. Neovim 0.11+ already
+      -- provides grn (rename), gra (code action), grr (references),
+      -- gri (implementation), gO (document symbols) and K (hover); these add
+      -- go-to-definition and Telescope-backed pickers on top.
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("lsp_keymaps", { clear = true }),
+        callback = function(args)
+          local function map(lhs, rhs, desc)
+            vim.keymap.set("n", lhs, rhs, { buffer = args.buf, desc = desc })
+          end
+          map("gd", "<cmd>Telescope lsp_definitions<CR>", "Go to definition")
+          map("gD", vim.lsp.buf.declaration, "Go to declaration")
+          map("gy", "<cmd>Telescope lsp_type_definitions<CR>", "Go to type definition")
+          map("<leader>fr", "<cmd>Telescope lsp_references<CR>", "Find references")
+          map("<leader>fs", "<cmd>Telescope lsp_document_symbols<CR>", "Find symbols (buffer)")
+          map("<leader>fS", "<cmd>Telescope lsp_dynamic_workspace_symbols<CR>", "Find symbols (workspace)")
+          map("<leader>fd", "<cmd>Telescope diagnostics bufnr=0<CR>", "Find diagnostics (buffer)")
+          map("<leader>fD", "<cmd>Telescope diagnostics<CR>", "Find diagnostics (workspace)")
+        end,
+      })
+
+      -- Set up your specific language servers using the native API
+      -- pyright does not look for a project venv by itself (it falls back to
+      -- the `python` on PATH, so project imports show as unresolved). Point it
+      -- at $VIRTUAL_ENV or a venv/.venv/env/.env directory in the project root
+      -- when it starts. <leader>vs (venv-selector) still overrides this.
+      vim.lsp.config("pyright", {
+        on_init = function(client)
+          if client.settings.python and client.settings.python.pythonPath then return end
+          local candidates = {}
+          if vim.env.VIRTUAL_ENV then table.insert(candidates, vim.env.VIRTUAL_ENV) end
+          -- Search upward from the file's directory (covers a cwd or LSP root
+          -- that differs from the project dir), then the root and cwd.
+          local names = { "venv", ".venv", "env", ".env" }
+          local start = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
+          vim.list_extend(candidates, vim.fs.find(names, { path = start, upward = true, type = "directory", limit = 2, stop = vim.env.HOME }))
+          for _, base in ipairs({ client.root_dir, vim.fn.getcwd() }) do
+            for _, dir in ipairs(names) do
+              if base then table.insert(candidates, base .. "/" .. dir) end
+            end
+          end
+          for _, venv in ipairs(candidates) do
+            local py = venv .. "/bin/python"
+            if vim.fn.executable(py) == 1 then
+              client.settings = vim.tbl_deep_extend("force", client.settings or {}, { python = { pythonPath = py } })
+              client:notify("workspace/didChangeConfiguration", { settings = client.settings })
+              return
+            end
+          end
+        end,
+      })
+      -- bash-language-server: completion of commands/builtins/variables, hover
+      -- (man pages), gd on functions, and shellcheck diagnostics (when
+      -- shellcheck is on PATH).
+      vim.lsp.config("bashls", {
+        filetypes = { "sh", "bash", "zsh" },
+        settings = { bashIde = { shellcheckArguments = "" } },
+      })
+
+      vim.lsp.config("ruff", {
+        -- pyright owns hover docs; ruff would otherwise race it with an
+        -- empty response, so K sometimes showed nothing.
+        on_attach = function(client)
+          client.server_capabilities.hoverProvider = false
+        end,
+      })
+
+      -- Start each server only when its program is installed.
+      for server, bin in pairs({
+        pyright = "pyright-langserver",
+        ruff = "ruff",
+        bashls = "bash-language-server",
+      }) do
+        if vim.fn.executable(bin) == 1 then vim.lsp.enable(server) end
+      end
+    end,
+  },
+  -- Autocomplete Box Menu
+  {
+    "hrsh7th/nvim-cmp",
+    event = "InsertEnter",
+    dependencies = {
+      "hrsh7th/cmp-nvim-lsp",
+      "hrsh7th/cmp-buffer",
+      "hrsh7th/cmp-path",
+      -- Snippets: engine + community collection (def/class/for/ifmain/...)
+      {
+        "L3MON4D3/LuaSnip",
+        version = "v2.*",
+        dependencies = { "rafamadriz/friendly-snippets" },
+        config = function()
+          require("luasnip.loaders.from_vscode").lazy_load()
+        end,
+      },
+      "saadparwaiz1/cmp_luasnip",
+    },
+    config = function()
+      local cmp = require("cmp")
+      local luasnip = require("luasnip")
+      cmp.setup({
+        snippet = {
+          expand = function(args) luasnip.lsp_expand(args.body) end,
+        },
+        mapping = cmp.mapping.preset.insert({
+          ["<C-b>"] = cmp.mapping.scroll_docs(-4),
+          ["<C-f>"] = cmp.mapping.scroll_docs(4),
+          ["<C-Space>"] = cmp.mapping.complete(),
+          ["<CR>"] = cmp.mapping.confirm({ select = true }),
+          -- Tab: next item / expand or jump in snippet; S-Tab: previous / jump back
+          ["<Tab>"] = cmp.mapping(function(fallback)
+            if cmp.visible() then
+              cmp.select_next_item()
+            elseif luasnip.expand_or_locally_jumpable() then
+              luasnip.expand_or_jump()
+            else
+              fallback()
+            end
+          end, { "i", "s" }),
+          ["<S-Tab>"] = cmp.mapping(function(fallback)
+            if cmp.visible() then
+              cmp.select_prev_item()
+            elseif luasnip.locally_jumpable(-1) then
+              luasnip.jump(-1)
+            else
+              fallback()
+            end
+          end, { "i", "s" }),
+        }),
+        sources = cmp.config.sources({
+          { name = "nvim_lsp" },
+          { name = "luasnip" },
+          { name = "buffer" },
+          { name = "path" },
+        }),
+      })
+    end,
+  },
+}

@@ -1,0 +1,47 @@
+# Everything this Neovim config needs outside Neovim, from conda-forge.
+#   conda env create -f environment.yml
+#   conda activate nvim        # then start nvim from this shell
+# See DEPS.md for what each package is for and for the optional extras.
+name: nvim
+channels:
+  - conda-forge
+dependencies:
+  # Editor and core tools
+  - nvim>=0.12          # the editor ("neovim" is a different, Python-only package)
+  - git
+  - ripgrep             # Telescope live grep, grug-far, todo-comments
+  - fd-find             # Telescope find files, venv-selector
+  - fzf                 # nvim-bqf quickfix filtering
+  - nodejs              # runs pyright and bash-language-server
+  - curl
+  - unzip
+  - tar
+  - gzip
+  # Building telescope-fzf-native (and treesitter parsers, with tree-sitter-cli)
+  - c-compiler
+  - cxx-compiler
+  - make
+  # Language servers and linters
+  - pyright
+  - ruff
+  - bash-language-server
+  - shellcheck          # diagnostics shown through bash-language-server
+  - go-shfmt            # shell formatting (`shfmt`)
+  # Formatting and debugging
+  - black
+  - isort
+  - debugpy
+  # Python provider (molten)
+  - python
+  - pynvim
+  - jupyter_client
+  - nbformat
+  # Git and databases
+  - tig                 # tig-explorer
+  - sqlite              # vim-dadbod
+  - postgresql          # psql for vim-dadbod
+  # Optional: each feature switches on when its tool is found.
+  # - tree-sitter-cli   # parsers beyond the ones bundled with Neovim
+  # - lazygit           # <leader>gl
+  # - duckdb-cli        # :DQ and DuckDB connections in vim-dadbod
+  # - jupytext          # open .ipynb as Python (jupytext.nvim)

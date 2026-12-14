@@ -1,0 +1,84 @@
+# Dependencies
+
+Everything outside Neovim comes from conda, in [`environment.yml`](environment.yml):
+
+```bash
+conda env create -f environment.yml
+conda activate nvim
+nvim
+```
+
+Start Neovim from a shell where the environment is active: the language servers, formatters and the Python provider are found on `PATH`. To check what your conda channels offer without installing anything:
+
+```bash
+conda env create -f environment.yml --dry-run
+```
+
+If a package is missing (`PackagesNotFoundError` names it), remove that line from a copy of the file. Most tools are optional, see below.
+
+## Required
+
+| Package | Used by |
+|---|---|
+| `nvim` >= 0.12 | the editor. Note that conda's `neovim` package is the Python client, not the editor |
+| `git` | lazy.nvim, fugitive, gitsigns, diffview |
+| `ripgrep` | Telescope live grep, grug-far, todo-comments |
+| `fd-find` | Telescope find files, venv-selector |
+| `nodejs` | pyright and bash-language-server run on Node |
+| `c-compiler`, `cxx-compiler`, `make` | telescope-fzf-native (built by lazy.nvim on install) |
+| `curl`, `tar`, `unzip`, `gzip` | downloads |
+| `python`, `pynvim`, `jupyter_client`, `nbformat` | Python provider and molten |
+
+## Recommended
+
+The editor starts without these; the feature that needs one stays off.
+
+| Package | Without it |
+|---|---|
+| `pyright`, `ruff` | no Python language server (completion, go to definition, diagnostics) |
+| `bash-language-server`, `shellcheck` | no shell language server / shellcheck diagnostics |
+| `black`, `isort`, `go-shfmt` | `<leader>F` falls back to the language server |
+| `debugpy` | no debugger (nvim-dap) |
+| `fzf` | no `zf` filtering in the quickfix window |
+| `tig` | no `:Tig*` commands |
+| `sqlite`, `postgresql` | no SQLite / Postgres connections in vim-dadbod |
+
+## Optional
+
+Each one is commented out in `environment.yml`; uncomment the ones your channels have.
+
+| Package | Adds |
+|---|---|
+| `tree-sitter-cli` | installs treesitter parsers for Python, YAML, Bash, JSON, TOML, SQL, ... (highlighting, folding, `af`/`ic` text objects). Without it only the parsers bundled with Neovim are used |
+| `lazygit` | `<leader>gl` |
+| `duckdb-cli` | `:DQ`, and `duckdb:` connections in vim-dadbod. `:DQR` runs DuckDB on the server instead, so it needs it there, not here |
+| `jupytext` | opens `.ipynb` notebooks as percent-format Python (jupytext.nvim); without it they open as JSON |
+
+## Per project
+
+In each project's own environment (venv or conda):
+
+| Package | Used by |
+|---|---|
+| `pytest` | neotest, the overseer `pytest` task |
+| `ipykernel` | molten kernels: `python -m ipykernel install --user --name <project>`, or `<leader>mK` from Neovim |
+
+## Not from conda
+
+- **Clipboard over SSH**: yanks go to your local clipboard through OSC 52, so nothing is installed on the server. The terminal must support OSC 52: Windows Terminal, kitty, WezTerm, Ghostty, foot, Alacritty, iTerm2 ("Applications in terminal may access clipboard"). GNOME Terminal and other VTE-based terminals (e.g. Sakura) don't. Under tmux, add to `~/.tmux.conf`: `set -s set-clipboard on` and `set -as terminal-features ',*:clipboard'`. Paste from your machine with the terminal's paste key.
+- **Clipboard on a local Linux desktop**: `wl-clipboard` (Wayland) or `xclip` (X11), from the OS.
+- **A Nerd Font** in your terminal, for the icons (file tree, status line, database UI). Without one, some icons show as boxes.
+
+## Check
+
+```bash
+for t in nvim git rg fd fzf node cc make python3 pyright-langserver ruff \
+         bash-language-server shellcheck shfmt black isort tig sqlite3 psql \
+         tree-sitter lazygit duckdb jupytext; do
+  printf '%-22s %s\n' "$t" "$(command -v "$t" || echo missing)"
+done
+python3 -c 'import pynvim, jupyter_client, nbformat, debugpy; print("python packages OK")'
+nvim --version | head -1    # must be 0.12 or later
+```
+
+Inside Neovim: `:checkhealth` and `:Lazy`.
