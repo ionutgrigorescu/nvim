@@ -329,7 +329,7 @@ For single hunks while editing, gitsigns is quicker (see Git Hunks); for reviewi
 | `<leader>dB` | Conditional breakpoint |
 | `<leader>dr` | Jump to the debug REPL pane (opens one if not visible). Accepts pdb commands: `n`, `s`, `r`, `c`, `u`, `d`, `w`/`bt`, `a`/`locals`, `until`, `q`, `h`. Anything else is evaluated as Python in the current frame. |
 | `<leader>du` | Toggle debug UI (opens automatically on session start and stays open so output is readable) |
-| `<leader>dK` | Evaluate expression under cursor / selection |
+| `<leader>dK` | Evaluate the expression under the cursor / selection in a float, with the cursor in it: `j`/`k` move, `<CR>` expands or collapses a member, `e` edits the value, `q` closes |
 | `<leader>dl` | Re-run last session |
 | `<leader>dq` | Terminate session and close the UI |
 | `<leader>dm` / `<leader>df` | Debug nearest pytest method / class |

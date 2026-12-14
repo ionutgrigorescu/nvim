@@ -50,7 +50,9 @@ return {
       { "<leader>dl", function() require("dap").run_last() end,          desc = "Run last debug session" },
       { "<leader>dq", function() require("dap").terminate(); require("dapui").close() end, desc = "Terminate session and close UI" },
       { "<leader>du", function() require("dapui").toggle() end,          desc = "Toggle debug UI" },
-      { "<leader>dK", function() require("dapui").eval() end,            desc = "Evaluate under cursor", mode = { "n", "v" } },
+      -- enter = true: the cursor goes into the float right away (j/k move,
+      -- <CR> expands a member, e edits, q closes)
+      { "<leader>dK", function() require("dapui").eval(nil, { enter = true }) end, desc = "Evaluate under cursor", mode = { "n", "v" } },
       { "<leader>dm", function() require("dap-python").test_method() end, desc = "Debug nearest test method" },
       { "<leader>df", function() require("dap-python").test_class() end,  desc = "Debug nearest test class" },
       { "<leader>dv", "<cmd>DapVirtualTextToggle<CR>", desc = "Toggle inline variable values" },
