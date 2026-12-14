@@ -36,13 +36,15 @@ return {
       -- Set up your specific language servers using the native API
       -- pyright does not look for a project venv by itself (it falls back to
       -- the `python` on PATH, so project imports show as unresolved). Point it
-      -- at $VIRTUAL_ENV or a venv/.venv/env/.env directory in the project root
+      -- at the activated environment ($VIRTUAL_ENV or a conda env, see
+      -- config/python.lua) or a venv/.venv/env/.env directory in the project root
       -- when it starts. <leader>vs (venv-selector) still overrides this.
       vim.lsp.config("pyright", {
         on_init = function(client)
           if client.settings.python and client.settings.python.pythonPath then return end
           local candidates = {}
-          if vim.env.VIRTUAL_ENV then table.insert(candidates, vim.env.VIRTUAL_ENV) end
+          local active = require("config.python").active_env()
+          if active then table.insert(candidates, active) end
           -- Search upward from the file's directory (covers a cwd or LSP root
           -- that differs from the project dir), then the root and cwd.
           local names = { "venv", ".venv", "env", ".env" }

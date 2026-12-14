@@ -3,9 +3,11 @@
 -- Python adapter uses pytest (or unittest if pytest isn't installed).
 
 -- Same interpreter resolution order as the debugger (plugins/dap.lua):
--- $VIRTUAL_ENV > venv-selector choice > venv/.venv next to file or cwd > python3
+-- activated env ($VIRTUAL_ENV or conda, config/python.lua) > venv-selector
+-- choice > venv/.venv next to file or cwd > python3
 local function project_python()
-  if vim.env.VIRTUAL_ENV then return vim.env.VIRTUAL_ENV .. "/bin/python" end
+  local active = require("config.python").active_env()
+  if active then return active .. "/bin/python" end
   local ok, venv = pcall(function() return require("venv-selector").python() end)
   if ok and venv and venv ~= "" then return venv end
   for _, root in ipairs({ vim.fn.expand("%:p:h"), vim.fn.getcwd() }) do

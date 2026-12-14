@@ -5,10 +5,11 @@
 -- Requirements:
 --   * the Python provider (see options.lua) with pynvim, jupyter_client and
 --     nbformat; jupytext optional
---   * per project: `pip install ipykernel` in its venv, then register it:
---       venv/bin/python -m ipykernel install --user --name <project>
+--   * per project: ipykernel in its environment (pip in a venv, conda
+--     install in a conda env), then register it:
+--       <env>/bin/python -m ipykernel install --user --name <project>
 --     and start it with :MoltenInit <project> (or <leader>mi).
---     <leader>mK does the register step from inside Neovim for the current venv.
+--     <leader>mK does both from inside Neovim for the current environment.
 
 -- jupytext from the provider venv, else from PATH (e.g. a conda env).
 local provider_jupytext = vim.fn.expand("~/.local/share/nvim/venv/bin/jupytext")
@@ -53,13 +54,15 @@ local function from_code_window(cmd)
   end
 end
 
--- Interpreter of the project venv, same order as the debugger and neotest:
--- $VIRTUAL_ENV > venv-selector choice > venv/.venv/env/.env found upward from
+-- Interpreter of the project, same order as the debugger and neotest:
+-- activated env ($VIRTUAL_ENV or conda, config/python.lua) > venv-selector
+-- choice > venv/.venv/env/.env found upward from
 -- the file (stopping at $HOME) > the same names in the cwd. nil if none.
 local function project_python()
   local names = { "venv", ".venv", "env", ".env" }
   local candidates = {}
-  if vim.env.VIRTUAL_ENV then table.insert(candidates, vim.env.VIRTUAL_ENV .. "/bin/python") end
+  local active = require("config.python").active_env()
+  if active then table.insert(candidates, active .. "/bin/python") end
   local ok, chosen = pcall(function() return require("venv-selector").python() end)
   if ok and chosen and chosen ~= "" then table.insert(candidates, chosen) end
   local start = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
@@ -72,17 +75,21 @@ local function project_python()
   end
 end
 
--- <leader>mK: register the project venv as a Jupyter kernelspec
+-- <leader>mK: register the project environment as a Jupyter kernelspec
 -- (`python -m ipykernel install --user --name <name>`), installing ipykernel
--- into the venv first if it is missing, then offer to :MoltenInit it.
+-- into it first if it is missing (conda install in a conda env, pip in a
+-- venv), then offer to :MoltenInit it.
 local function register_kernel()
   local py = project_python()
   if not py then
-    vim.notify("No venv found (venv/.venv/env/.env). Create one or pick it with <leader>vs.", vim.log.levels.ERROR)
+    vim.notify("No Python environment found: activate one (venv or conda) before starting Neovim, create venv/.venv, or pick one with <leader>vs.", vim.log.levels.ERROR)
     return
   end
   local venv_root = vim.fs.dirname(vim.fs.dirname(py))
-  local default = vim.fs.basename(vim.fs.dirname(venv_root))
+  local conda = require("config.python").is_conda(venv_root)
+  -- Default kernel name: a conda env's own name (e.g. dev), else the
+  -- project folder that holds the venv.
+  local default = conda and vim.fs.basename(venv_root) or vim.fs.basename(vim.fs.dirname(venv_root))
 
   local function run(cmd, on_ok)
     vim.system(cmd, { text = true }, function(res)
@@ -114,11 +121,22 @@ local function register_kernel()
     vim.system({ py, "-c", "import ipykernel" }, { text = true }, function(res)
       vim.schedule(function()
         if res.code == 0 then return install(name) end
-        vim.ui.select({ "Yes", "No" }, { prompt = "ipykernel is not installed in " .. venv_root .. ". pip install it?" },
+        local cmd, how
+        if conda then
+          local conda_exe = vim.env.CONDA_EXE or vim.fn.exepath("conda")
+          if conda_exe == "" then
+            vim.notify("ipykernel is missing in " .. venv_root .. " and no conda command was found. Run: conda install -p " .. venv_root .. " ipykernel", vim.log.levels.ERROR)
+            return
+          end
+          cmd, how = { conda_exe, "install", "-y", "-p", venv_root, "ipykernel" }, "conda install"
+        else
+          cmd, how = { py, "-m", "pip", "install", "ipykernel" }, "pip install"
+        end
+        vim.ui.select({ "Yes", "No" }, { prompt = "ipykernel is not installed in " .. venv_root .. ". " .. how .. " it?" },
           function(choice)
             if choice ~= "Yes" then return end
             vim.notify("Installing ipykernel into " .. venv_root .. " …")
-            run({ py, "-m", "pip", "install", "ipykernel" }, function() install(name) end)
+            run(cmd, function() install(name) end)
           end)
       end)
     end)
@@ -190,7 +208,7 @@ return {
     end,
     keys = {
       { "<leader>mi", init_kernel,                       desc = "Init kernel (pick)" },
-      { "<leader>mK", register_kernel,                   desc = "Register venv as Jupyter kernel" },
+      { "<leader>mK", register_kernel,                   desc = "Register Python env as Jupyter kernel" },
       { "<leader>mc", run_cell,                          desc = "Run cell" },
       { "<leader>mj", run_cell_and_next,                 desc = "Run cell and go to next (Shift-Enter)" },
       { "<leader>ml", ":MoltenEvaluateLine<CR>",         desc = "Run line" },

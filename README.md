@@ -41,7 +41,7 @@ The plugin ecosystem is curated for modern development (particularly Python and 
 - **[nvim-treesitter-textobjects](https://github.com/nvim-treesitter/nvim-treesitter-textobjects)**: Function / class / argument text objects (`af`, `if`, `ac`, `ic`, `aa`, `ia`) and motions (`]f`, `[f`, `]k`, `[k`).
 
 ### LSP & Autocompletion
-- **Language servers** through Neovim's own LSP client, started for `pyright`, `ruff` and `bashls` when their programs are on `PATH` (conda installs them) (bash-language-server: completion of commands/builtins/variables, man-page hover, `gd` on functions, shellcheck diagnostics for `sh`/`bash`/`zsh`). pyright is pointed at the project venv automatically: `$VIRTUAL_ENV`, else the nearest `venv`/`.venv`/`env`/`.env` directory searching upward from the file, then the LSP root and the cwd (`<leader>vs` overrides). Without this, pyright falls back to the `python` on PATH and project imports show as unresolved whenever the LSP root (e.g. a parent git repo) is not the directory holding the venv.
+- **Language servers** through Neovim's own LSP client, started for `pyright`, `ruff` and `bashls` when their programs are on `PATH` (conda installs them) (bash-language-server: completion of commands/builtins/variables, man-page hover, `gd` on functions, shellcheck diagnostics for `sh`/`bash`/`zsh`). pyright is pointed at the project environment automatically: the one activated before starting Neovim (`$VIRTUAL_ENV`, or a conda environment other than `base`), else the nearest `venv`/`.venv`/`env`/`.env` directory searching upward from the file, then the LSP root and the cwd (`<leader>vs` overrides). Without this, pyright falls back to the `python` on PATH and project imports show as unresolved whenever the LSP root (e.g. a parent git repo) is not the directory holding the venv.
 - **[nvim-lspconfig](https://github.com/neovim/nvim-lspconfig)**: Native Neovim LSP integration.
 - **[nvim-cmp](https://github.com/hrsh7th/nvim-cmp)**: The completion engine providing intelligent autocomplete recommendations.
 - **[LuaSnip](https://github.com/L3MON4D3/LuaSnip)** + **[friendly-snippets](https://github.com/rafamadriz/friendly-snippets)**: Snippet engine and community snippet collection, exposed through nvim-cmp (`<Tab>` / `<S-Tab>` to expand and jump).
@@ -95,8 +95,8 @@ The plugin ecosystem is curated for modern development (particularly Python and 
 
 ### Jupyter in the editor (molten)
 - **[molten-nvim](https://github.com/benlubas/molten-nvim)**: Runs code on a real Jupyter kernel with text outputs rendered below each `# %%` cell. **[jupytext.nvim](https://github.com/GCBallesteros/jupytext.nvim)** opens `.ipynb` files as percent-format Python and converts back on save; it is loaded only when `jupytext` is installed (otherwise `.ipynb` opens as JSON).
-  Per project: `<leader>mK` from a file in the project registers its venv as a kernel (or by hand: `pip install ipykernel` in the venv, then `venv/bin/python -m ipykernel install --user --name <project>`); start with `<leader>mi`.
-  Note: `pip install ipykernel` adds no `ipykernel` command; it is a module (`python -m ipykernel`). To see which kernels are registered and where they point: `venv/bin/jupyter kernelspec list` (or `~/.local/share/nvim/venv/bin/jupyter kernelspec list` from the provider venv; `jupyter kernelspec remove <name>` deletes one).
+  Per project: `<leader>mK` from a file in the project registers its environment as a kernel: the activated conda env (kernel named after it, e.g. `dev`; `ipykernel` installed with `conda install` if missing) or the project venv (named after the project folder; `pip install`). By hand: install `ipykernel` in the environment, then `<env>/bin/python -m ipykernel install --user --name <name>`. Start it with `<leader>mi`.
+  Note: `ipykernel` adds no `ipykernel` command; it is a module (`python -m ipykernel`). To see which kernels are registered and where they point: `jupyter kernelspec list` (`jupyter kernelspec remove <name>` deletes one).
 
 ### Terminals
 - **[toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim)**: Manages terminal instances: a shell that keeps running while hidden, and lazygit.
@@ -196,7 +196,7 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 | --- | --- |
 | `<leader>mi` | Start a kernel (prompts for the kernelspec name). Refuses if the buffer already has one: each `:MoltenInit` *adds* a kernel, and with two attached every cell run asks "Please select a kernel" |
 | `<leader>mD` | Shut down the kernel(s) attached to this buffer (`:MoltenDeinit`); use it if you end up with two and get asked to pick one on every run. `:MoltenInfo` shows what is attached |
-| `<leader>mK` | Register the project venv as a Jupyter kernel (`ipykernel install --user --name <name>`, default name = project folder; installs `ipykernel` into the venv if missing), then offers to start it |
+| `<leader>mK` | Register the project environment as a Jupyter kernel (`ipykernel install --user --name <name>`; default name = the conda env's name, or the project folder for a venv; installs `ipykernel` if missing, with conda or pip), then offers to start it |
 | `<leader>mc` | Run the `# %%` cell under the cursor |
 | `<leader>mj` | Run cell and move to the next (Jupyter Shift-Enter) |
 | `<leader>ml` / `<leader>mv` / `<leader>me` | Run line / visual selection / motion |
@@ -328,7 +328,7 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 Neovim's Python provider (`pynvim`) runs molten (and jupytext.nvim). `lua/config/options.lua` picks the interpreter in this order:
 
 1. `~/.local/share/nvim/venv/bin/python3`, a venv only for Neovim, if it exists;
-2. `$VIRTUAL_ENV/bin/python3`, the active virtual environment;
-3. `python3` on `PATH`, e.g. the conda environment from `environment.yml`, which has `pynvim`, `jupyter_client` and `nbformat`.
+2. the environment activated before starting Neovim: `$VIRTUAL_ENV`, or a conda environment other than `base` (`$CONDA_PREFIX`). With the tools from `environment.yml` installed into your conda environment, it has `pynvim`, `jupyter_client` and `nbformat`;
+3. `python3` on `PATH`.
 
 After the first install, or after molten updates, run `:UpdateRemotePlugins` once with a Python buffer open.

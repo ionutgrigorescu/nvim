@@ -1,17 +1,21 @@
 # Dependencies
 
-Everything outside Neovim comes from conda, in [`environment.yml`](environment.yml):
+Everything outside Neovim comes from conda, in [`environment.yml`](environment.yml). Install it into the conda environment you work in (here `dev`), so one environment holds both the editor tools and your project's packages:
 
 ```bash
-conda env create -f environment.yml
-conda activate nvim
+conda env update -n dev -f environment.yml
+conda activate dev
 nvim
 ```
 
-Start Neovim from a shell where the environment is active: the language servers, formatters and the Python provider are found on `PATH`. To check what your conda channels offer without installing anything:
+Start Neovim from a shell where that environment is active. The language servers, formatters and the Python provider are found on `PATH`, and pyright, the debugger, neotest and molten use the activated environment (`$CONDA_PREFIX`; `base` is ignored) for your project's packages. Without a conda environment of your own, `conda env create -f environment.yml` makes one called `nvim`.
+
+Use one environment rather than a separate one for the editor: only one conda environment is fully active at a time, so with two, either the language servers or your packages would be missing from `PATH`.
+
+To check what your conda channels offer without installing anything:
 
 ```bash
-conda env create -f environment.yml --dry-run
+conda env create -n nvim-check -f environment.yml --dry-run
 ```
 
 If a package is missing (`PackagesNotFoundError` names it), remove that line from a copy of the file. Most tools are optional, see below.
@@ -56,12 +60,12 @@ Each one is commented out in `environment.yml`; uncomment the ones your channels
 
 ## Per project
 
-In each project's own environment (venv or conda):
+In the environment you work in (`dev`, or a project venv):
 
 | Package | Used by |
 |---|---|
 | `pytest` | neotest, the overseer `pytest` task |
-| `ipykernel` | molten kernels: `python -m ipykernel install --user --name <project>`, or `<leader>mK` from Neovim |
+| `ipykernel` | molten kernels: `<leader>mK` from Neovim installs it if missing (`conda install` in a conda env) and registers the kernel; by hand `python -m ipykernel install --user --name <name>` |
 
 ## Not from conda
 

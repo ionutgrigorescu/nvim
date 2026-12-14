@@ -1,6 +1,9 @@
 # Everything this Neovim config needs outside Neovim, from conda-forge.
-#   conda env create -f environment.yml
-#   conda activate nvim        # then start nvim from this shell
+# Install it into the conda environment you work in, so the editor tools and
+# your project's packages are on PATH together (e.g. an environment "dev"):
+#   conda env update -n dev -f environment.yml
+#   conda activate dev         # then start nvim from this shell
+# Or a new environment of its own: conda env create -f environment.yml
 # See DEPS.md for what each package is for and for the optional extras.
 name: nvim
 channels:

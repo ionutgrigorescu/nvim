@@ -77,12 +77,13 @@ vim.g.loaded_node_provider = 0
 
 -- Bulletproof Python 3 host assignment
 local nvim_provider_venv = vim.fn.expand("~/.local/share/nvim/venv/bin/python3")
+local active_env = require("config.python").active_env()
 if vim.fn.filereadable(nvim_provider_venv) == 1 then
   -- Always favor the isolated Neovim venv if configured
   vim.g.python3_host_prog = nvim_provider_venv
-elseif vim.env.VIRTUAL_ENV then
-  -- Fallback to active project environment
-  vim.g.python3_host_prog = vim.env.VIRTUAL_ENV .. "/bin/python3"
+elseif active_env then
+  -- Fallback to the activated environment ($VIRTUAL_ENV or a conda env)
+  vim.g.python3_host_prog = active_env .. "/bin/python3"
 else
   -- Ultimate baseline fallback
   vim.g.python3_host_prog = "python3"
