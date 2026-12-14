@@ -109,6 +109,23 @@ return {
         vim.lsp.enable("pyright")
       elseif have("pylsp") then
         vim.lsp.enable("pylsp")
+      else
+        -- Usually the environment with the servers isn't active. Say so on
+        -- the first Python file, instead of a silently empty outline / no
+        -- completion.
+        vim.api.nvim_create_autocmd("FileType", {
+          pattern = "python",
+          once = true,
+          callback = function()
+            local env = require("config.python").active_env()
+            vim.notify(
+              "No Python language server: neither pyright nor pylsp is on PATH"
+                .. (env and (" (active environment: " .. env .. ")")
+                  or ". No conda env or venv is active: activate it (e.g. `conda activate dev`) and restart Neovim."),
+              vim.log.levels.WARN
+            )
+          end,
+        })
       end
       if have("ruff") then vim.lsp.enable("ruff") end
       if have("bash-language-server") then vim.lsp.enable("bashls") end
