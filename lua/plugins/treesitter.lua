@@ -50,6 +50,12 @@ return {
         callback = function()
           -- Fails when the parser isn't installed; keep the defaults then.
           if not pcall(vim.treesitter.start) then return end
+          -- Parse the whole file now. The fold levels are computed on the
+          -- first fold evaluation; when parsing takes longer than Neovim's
+          -- 3 ms budget (a long file, a slow machine) it finishes in the
+          -- background, and the window keeps the empty first result ("no
+          -- fold found" until `zx`).
+          pcall(function() vim.treesitter.get_parser():parse() end)
           -- Syntax-aware folding instead of the global indent-based fallback.
           vim.wo[0][0].foldmethod = "expr"
           vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
