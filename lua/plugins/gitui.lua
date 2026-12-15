@@ -8,6 +8,7 @@ return {
     keys = {
       { "<leader>gd", "<cmd>DiffviewOpen<CR>",            desc = "Diff working tree vs index/HEAD" },
       { "<leader>gD", ":DiffviewOpen ",                   desc = "Diff against <rev> (type it)" },
+      { "<leader>gf", "<cmd>DiffviewOpen -- %<CR>",       desc = "Diff of the current file (uncommitted changes)" },
       { "<leader>gh", "<cmd>DiffviewFileHistory %<CR>",   desc = "History of current file" },
       { "<leader>gH", "<cmd>DiffviewFileHistory<CR>",     desc = "History of the branch" },
       { "<leader>gh", ":'<,'>DiffviewFileHistory<CR>",    mode = "v", desc = "History of selected lines" },

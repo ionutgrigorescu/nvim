@@ -272,6 +272,7 @@ Usual flow: open a file in the submodule, `:G`, stage and `cc` there, `:G push`;
 | --- | --- |
 | `<leader>gd` | Diff working tree against index/HEAD |
 | `<leader>gD` | Diff against a revision you type (e.g. `HEAD~3`, a branch) |
+| `<leader>gf` | Diff of the current file only (its uncommitted changes, side by side) |
 | `<leader>gh` | History of the current file (visual: of the selected lines) |
 | `<leader>gH` | History of the branch |
 | `<leader>gm` | Diff this branch against `origin/main` |
