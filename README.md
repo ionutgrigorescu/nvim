@@ -170,16 +170,18 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 | `grn` / `gra` / `grr` / `gri` / `gO` | Rename / code action / references / implementation / outline (Neovim 0.11 defaults) |
 
 ### Git Hunks (gitsigns)
+Each `<leader>h` key also works as `<leader>g` with the same letter (`<leader>gp` = `<leader>hp`), except the index diff, which is `<leader>gi` because `<leader>gd` is Diffview.
+
 | Keybinding | Action |
 | --- | --- |
-| `]c` / `[c` | Next / previous hunk |
+| `]c` / `[c`, `<leader>gj` / `<leader>gk` | Next / previous hunk |
 | `<leader>hs` / `<leader>hr` | Stage / reset hunk (also in visual mode) |
 | `<leader>hS` / `<leader>hR` | Stage / reset whole buffer |
 | `<leader>hu` | Undo stage hunk |
 | `<leader>hp` | Preview hunk |
 | `<leader>hb` | Blame current line |
 | `<leader>hB` | Toggle inline blame |
-| `<leader>hd` | Diff buffer against index |
+| `<leader>hd` (`<leader>gi`) | Diff buffer against index |
 | `ih` | Text object: hunk under cursor |
 
 ### Terminals
