@@ -15,6 +15,9 @@ return {
     --   opts.backends.nextflow = { "lsp", "treesitter" }
     -- Always on the far right, full height, 40 columns (kept there by
     -- config/sidebars.lua when other windows move).
+    -- Show the symbols of the window you are in (default: only the window
+    -- the outline was opened from).
+    attach_mode = "global",
     layout = {
       default_direction = "right",
       placement = "edge",
