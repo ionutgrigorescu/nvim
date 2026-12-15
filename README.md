@@ -235,6 +235,15 @@ Each `<leader>h` key also works as `<leader>g` with the same letter (`<leader>gp
 ### Git (fugitive)
 Everything starts from `:G`. Typical commit: `:G`, `=` on each file to review it, `s` what you want, `cc`, write the message, `:wq`.
 
+| Keybinding | Action |
+| --- | --- |
+| `<leader>gg` | Status window (`:G`, keys below) |
+| `<leader>ga` / `<leader>gA` | Add (stage) the current file / all changes, new files included |
+| `<leader>gx` | Unstage the current file |
+| `<leader>gc` / `<leader>gC` | Commit / amend the last commit: write the message, `:wq` (an empty message aborts) |
+| `<leader>gP` / `<leader>gU` | Push / pull |
+| `<leader>go` | Switch branch (Telescope; `<C-a>` in it creates a branch from what you typed) |
+
 | In the `:G` status window | Action |
 | --- | --- |
 | `s` / `u` / `-` | Stage / unstage / toggle the file, hunk, or selected lines (visual mode) under the cursor |
