@@ -95,3 +95,4 @@ vim.api.nvim_create_autocmd({ "ColorScheme", "VimEnter" }, {
     vim.api.nvim_set_hl(0, "NormalNC", { bg = inactive_hex })
   end,
 })
+require("config.sidebars").setup()

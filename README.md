@@ -139,9 +139,9 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 ### File & Code Navigation
 | Keybinding | Action |
 | --- | --- |
-| `<leader>nt` | Toggle file explorer tree (NvimTree) |
+| `<leader>nt` | Toggle file explorer tree (NvimTree). Always on the far left, full height, 35 columns, whatever you do with the other windows (`lua/config/sidebars.lua`) |
 | `<leader>nf` | Reveal current file in explorer tree |
-| `<leader>tb` | Toggle Code Outline (Aerial) |
+| `<leader>tb` | Toggle Code Outline (Aerial). Always on the far right, full height, 40 columns; it belongs to the window it was opened from and closes with it |
 | `{` / `}` | Jump to previous/next symbol (Aerial, LSP-driven) |
 | `]f` / `[f` | Jump to next/previous function start (treesitter) |
 | `]F` / `[F` | Jump to next/previous function end |

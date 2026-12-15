@@ -13,6 +13,16 @@ return {
     -- filetypes without a parser. Per-filetype lists can be added here, e.g.
     -- from another spec with an opts function:
     --   opts.backends.nextflow = { "lsp", "treesitter" }
+    -- Always on the far right, full height, 40 columns (kept there by
+    -- config/sidebars.lua when other windows move).
+    layout = {
+      default_direction = "right",
+      placement = "edge",
+      min_width = 40,
+      max_width = 40,
+      resize_to_content = false,
+      win_opts = { winfixwidth = true },
+    },
     backends = {
       ["_"] = { "treesitter", "lsp", "markdown", "man" },
     },
