@@ -241,7 +241,7 @@ Everything starts from `:G`. Typical commit: `:G`, `=` on each file to review it
 | `<leader>ga` / `<leader>gA` | Add (stage) the current file / all changes, new files included |
 | `<leader>gx` | Unstage the current file |
 | `<leader>gc` / `<leader>gC` | Commit / amend the last commit: write the message, `:wq` (an empty message aborts) |
-| `<leader>gP` / `<leader>gU` | Push / pull |
+| `<leader>gP` / `<leader>gU` | Push / pull. Push always goes to the remote branch with the same name as yours (`git push origin HEAD`), whatever your branch tracks: a branch made with `git checkout --track origin/main -b my_branch` goes to `origin/my_branch`, never `main`, and keeps pulling from `main`. On `main` / `master` it asks first |
 | `<leader>go` | Switch branch (Telescope; `<C-a>` in it creates a branch from what you typed) |
 
 | In the `:G` status window | Action |
