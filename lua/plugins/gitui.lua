@@ -14,6 +14,8 @@ return {
       { "<leader>gh", ":'<,'>DiffviewFileHistory<CR>",    mode = "v", desc = "History of selected lines" },
       { "<leader>gm", "<cmd>DiffviewOpen origin/main...HEAD<CR>", desc = "Diff this branch vs origin/main" },
       { "<leader>gq", "<cmd>DiffviewClose<CR>",           desc = "Close diffview" },
+      { "<leader>gM", function() require("config.git_conflicts").open() end,
+        desc = "Resolve merge conflicts (3-way)" },
     },
     opts = {
       enhanced_diff_hl = true,

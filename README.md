@@ -288,6 +288,29 @@ Usual flow: open a file in the submodule, `:G`, stage and `cc` there, `:G push`;
 | `<leader>gq` | Close diffview |
 | `<leader>gl` | lazygit (floating; only when `lazygit` is installed) |
 
+**Conflicts** (`<leader>gM`), after a merge, rebase, cherry-pick or a stash pop/apply that conflicted. Opens Diffview's merge tool, one conflicted file at a time:
+
+```
++--------------+---------------+--------------+
+|              |  OURS         |  THEIRS      |
+|  file list   +---------------+--------------+
+|  (left)      |  the merged file (saved)     |
++--------------+------------------------------+
+```
+
+A message says what was interrupted and what to run when you are done. "Ours" and "theirs" depend on the operation: in a merge or a stash pop, ours is your current branch and theirs is the branch / the stash; in a rebase it is the other way round (ours = the branch you rebase onto, theirs = your own commit). The window bars show which commit each side is.
+
+| Key (in the merge tool) | Action |
+| --- | --- |
+| `]x` / `[x` | Next / previous conflict |
+| `<leader>co` / `<leader>ct` / `<leader>cb` / `<leader>ca` | Take ours / theirs / base / all of them for this conflict |
+| `<leader>cO` / `<leader>cT` / `<leader>cB` / `<leader>cA` | Same for every conflict in the file |
+| `dx` | Delete the conflict (keep none) |
+| `:w`, then `-` on the file in the file list | Save and stage it as resolved |
+| `<leader>b` / `<leader>gq` | Hide the file list / close the view |
+
+Or edit the merged file by hand. Then: rebase `:G rebase --continue`; merge `<leader>gc`; cherry-pick `:G cherry-pick --continue`; stash, nothing (the stash is kept, `<leader>gzd` drops it). `:G rebase --abort` / `:G merge --abort` give up.
+
 **Stash** (`<leader>gz`), in the repository of the current file. Stashing saves your open files first.
 
 | Keybinding | Action |
