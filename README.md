@@ -242,6 +242,7 @@ Everything starts from `:G`. Typical commit: `:G`, `=` on each file to review it
 | `<leader>gx` | Unstage the current file |
 | `<leader>gc` / `<leader>gC` | Commit / amend the last commit: write the message, `:wq` (an empty message aborts) |
 | `<leader>gP` / `<leader>gU` | Push / pull. Push always goes to the remote branch with the same name as yours (`git push origin HEAD`), whatever your branch tracks: a branch made with `git checkout --track origin/main -b my_branch` goes to `origin/my_branch`, never `main`, and keeps pulling from `main`. On `main` / `master` it asks first |
+| `<leader>gI` | Interactive rebase of the last N commits (`git rebase -i HEAD~N`): `5<leader>gI` for 5, without a count it asks. The todo list opens in a window: change `pick` to `reword` / `edit` / `squash` / `fixup` / `drop`, reorder lines, `:wq` to start (empty it to cancel). On a conflict, `<leader>gM`; `:G rebase --continue` / `--abort` |
 | `<leader>go` | Switch branch (Telescope; `<C-a>` in it creates a branch from what you typed) |
 
 | In the `:G` status window | Action |

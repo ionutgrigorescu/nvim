@@ -17,6 +17,24 @@ return {
       { "<leader>gP", function() require("config.git_push").push() end,
         desc = "Push to the same-named remote branch" },
       { "<leader>gU", "<cmd>Git pull<CR>",            desc = "Pull" },
+      -- 5<leader>gI = git rebase -i HEAD~5; without a count it asks.
+      { "<leader>gI", function()
+          local function run(n)
+            n = tonumber(n)
+            if not n or n < 1 then return end
+            local dir = vim.fn.expand("%:p:h")
+            if vim.fn.isdirectory(dir) == 0 then dir = vim.fn.getcwd() end
+            vim.fn.system({ "git", "-C", dir, "rev-parse", "--verify", "--quiet", "HEAD~" .. n })
+            if vim.v.shell_error ~= 0 then
+              vim.notify("HEAD~" .. n .. " does not exist (fewer commits); for all of them: :G rebase -i --root",
+                vim.log.levels.WARN, { title = "rebase" })
+              return
+            end
+            vim.cmd("Git rebase -i HEAD~" .. n)
+          end
+          if vim.v.count > 0 then return run(vim.v.count) end
+          vim.ui.input({ prompt = "Rebase how many commits (HEAD~N)? ", default = "3" }, run)
+        end, desc = "Interactive rebase of the last N commits (count or asks)" },
       { "<leader>go", function() require("telescope.builtin").git_branches() end,
         desc = "Switch branch (Telescope)" },
     },
