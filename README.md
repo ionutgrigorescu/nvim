@@ -279,6 +279,19 @@ Usual flow: open a file in the submodule, `:G`, stage and `cc` there, `:G push`;
 | `<leader>gq` | Close diffview |
 | `<leader>gl` | lazygit (floating; only when `lazygit` is installed) |
 
+**Stash** (`<leader>gz`), in the repository of the current file. Stashing saves your open files first.
+
+| Keybinding | Action |
+| --- | --- |
+| `<leader>gzz` | Stash changes; asks for a message (empty = git's "WIP on <branch>") |
+| `<leader>gzu` | Same, including untracked (new) files |
+| `<leader>gzs` | Stash only the staged changes (git 2.35+) |
+| `<leader>gzp` | Pop the latest stash (apply and remove it) |
+| `<leader>gza` | Apply the latest stash, keeping it |
+| `<leader>gzd` | Drop the latest stash (asks first) |
+| `<leader>gzl` | List stashes in Telescope with a diff preview; Enter applies the selected one |
+| `<leader>gzv` | Browse stashes in Diffview (every file of each stash) |
+
 ### Data & Databases
 | Keybinding | Action |
 | --- | --- |

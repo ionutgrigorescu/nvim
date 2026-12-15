@@ -13,6 +13,7 @@ return {
       { "<leader>c",  group = "copy / csv" },
       { "<leader>D",  group = "database" },
       { "<leader>g",  group = "git" },
+      { "<leader>gz", group = "stash" },
       { "<leader>o",  group = "overseer tasks" },
       { "<leader>s",  group = "search & replace" },
       { "<leader>x",  group = "trouble" },

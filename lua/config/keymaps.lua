@@ -88,3 +88,17 @@ map("n", "<leader>T<", "<cmd>tabmove -1<CR>", { desc = "Move tab left" })
 for i = 1, 9 do
   map("n", "<leader>T" .. i, "<cmd>tabnext " .. i .. "<CR>", { desc = "Go to tab " .. i })
 end
+
+-- git stash (<leader>gz), in the repository of the current file
+local function stash(fn, ...)
+  local args = { ... }
+  return function() require("config.git_stash")[fn](unpack(args)) end
+end
+map("n", "<leader>gzz", stash("push"), { desc = "Stash changes (asks for a message)" })
+map("n", "<leader>gzu", stash("push", { "--include-untracked" }), { desc = "Stash changes + untracked files" })
+map("n", "<leader>gzs", stash("push", { "--staged" }), { desc = "Stash only staged changes" })
+map("n", "<leader>gzp", stash("pop"), { desc = "Pop latest stash" })
+map("n", "<leader>gza", stash("apply"), { desc = "Apply latest stash (keep it)" })
+map("n", "<leader>gzd", stash("drop"), { desc = "Drop latest stash (asks)" })
+map("n", "<leader>gzl", stash("list"), { desc = "List stashes (Enter applies)" })
+map("n", "<leader>gzv", stash("view"), { desc = "View stashes in Diffview" })
