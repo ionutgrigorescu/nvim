@@ -27,7 +27,7 @@ With the private layer present, its plugins are pinned in its own `lazy-lock.jso
 
 ## 📦 Requirements
 
-Everything outside Neovim (ripgrep, node, the language servers, black/isort, debugpy, the Python provider) is in **[environment.yml](environment.yml)**, installable with conda from the channels configured on your machine. **[DEPS.md](DEPS.md)** explains it, lists the optional tools (each feature that needs one switches on when the tool is found) and has a check script.
+Everything outside Neovim (ripgrep, node, the language servers, black/isort, debugpy, the Python provider) is in **[environment.yml](environment.yml)**, installable with conda from the channels configured on your machine. **[DEPS.md](DEPS.md)** explains it, lists the optional tools (each feature that needs one switches on when the tool is found) and has a check script. **[FONTS.md](FONTS.md)** covers the icon font, on Windows, macOS and Linux.
 
 ---
 
