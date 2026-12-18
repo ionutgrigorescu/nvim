@@ -1,12 +1,30 @@
 return {
   -- In-buffer rendering: headings, tables, checkboxes, code blocks and links
-  -- drawn in place (the raw line shows again while the cursor is on it).
+  -- drawn in place (the raw line shows again while the cursor is on it; <leader>tM
+  -- keeps it rendered).
   {
     "MeanderingProgrammer/render-markdown.nvim",
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
     ft = { "markdown", "quarto" },
     keys = {
       { "<leader>tm", "<cmd>RenderMarkdown toggle<CR>", desc = "Toggle markdown rendering" },
+      -- Keep the cursor line rendered too (no raw markdown under the cursor),
+      -- for reading; again to go back to editing. Per buffer.
+      {
+        "<leader>tM",
+        function()
+          local ok, state = pcall(require, "render-markdown.state")
+          if not ok then return end
+          local buf = vim.api.nvim_get_current_buf()
+          local ac = state.get(buf).anti_conceal
+          ac.enabled = not ac.enabled
+          vim.api.nvim_exec_autocmds("CursorMoved", { buffer = buf }) -- redraw now
+          vim.notify(ac.enabled and "Cursor line shows raw markdown" or "Cursor line stays rendered",
+            vim.log.levels.INFO, { title = "render-markdown" })
+        end,
+        ft = { "markdown", "quarto" },
+        desc = "Toggle raw markdown on the cursor line",
+      },
     },
     opts = {
       file_types = { "markdown", "quarto" },

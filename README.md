@@ -103,7 +103,7 @@ The plugin ecosystem is curated for modern development (particularly Python and 
 
 ### DevOps & Markdown
 - **Syntax Plugins**: GitHub Actions workflow extras on top of the treesitter YAML parser, and Jenkinsfile syntax.
-- **[render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim)**: Renders headings, tables, checkboxes, code blocks and links in the buffer itself (the raw line shows while the cursor is on it). `<leader>tm` toggles.
+- **[render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim)**: Renders headings, tables, checkboxes, code blocks and links in the buffer itself (the raw line shows while the cursor is on it; `<leader>tM` keeps it rendered). `<leader>tm` toggles.
 
 ---
 
@@ -134,6 +134,7 @@ This configuration maps the `<leader>` key to its default (`\`) unless explicitl
 | `<leader>j` / `<leader>J` | Split ⇄ join the call / list / dict under the cursor (treesj); `J` splits nested ones recursively |
 | `]r` / `[r` | Next / previous occurrence of the word under the cursor (illuminate) |
 | `<leader>tm` | Toggle in-buffer markdown rendering |
+| `<leader>tM` | Markdown: keep the cursor line rendered too (no raw text under the cursor), per buffer; again to show it raw for editing |
 | quickfix window | `p` toggle preview, `zf` fzf-filter the list, `zn` / `zN` keep only / drop the entries marked with `<Tab>` (nvim-bqf) |
 
 ### File & Code Navigation
