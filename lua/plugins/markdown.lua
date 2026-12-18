@@ -16,8 +16,13 @@ return {
           local ok, state = pcall(require, "render-markdown.state")
           if not ok then return end
           local buf = vim.api.nvim_get_current_buf()
-          local ac = state.get(buf).anti_conceal
+          local config = state.get(buf)
+          local ac = config.anti_conceal
           ac.enabled = not ac.enabled
+          -- The plugin's own marks follow anti_conceal; Neovim's conceal
+          -- (bold markers, link targets) follows 'concealcursor', which the
+          -- plugin sets on each render from win_options.
+          config.win_options.concealcursor.rendered = ac.enabled and "" or "nvic"
           vim.api.nvim_exec_autocmds("CursorMoved", { buffer = buf }) -- redraw now
           vim.notify(ac.enabled and "Cursor line shows raw markdown" or "Cursor line stays rendered",
             vim.log.levels.INFO, { title = "render-markdown" })
